@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+/* Chế độ tối bật bằng class "dark" trên thẻ <html> (TV1 làm ThemeContext) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* TV1: khai báo màu và font của Noma tại đây */
+@theme {
+  --color-brand-50: #eef7f6;
+  --color-brand-500: #1f8a7e;
+  --color-brand-600: #18736a;
+  --color-brand-700: #145c55;
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100;
+}
