@@ -1,5 +1,98 @@
-import PagePlaceholder from '../../components/PagePlaceholder.jsx';
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
-const RegisterPage = () => <PagePlaceholder title="Đăng ký" owner="TV2" />;
+const RegisterPage = () => {
+  const { user, register } = useAuth();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  if (user) return <Navigate to="/" replace />;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const validate = () => {
+    const next = {};
+    if (form.name.trim().length < 2) next.name = 'Tên tối thiểu 2 ký tự';
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Email không hợp lệ';
+    if (form.password.length < 6) next.password = 'Mật khẩu tối thiểu 6 ký tự';
+    if (form.confirmPassword !== form.password) {
+      next.confirmPassword = 'Mật khẩu nhập lại không khớp';
+    }
+    return next;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await register(form.name.trim(), form.email, form.password);
+      navigate('/', { replace: true });
+    } catch (err) {
+      setServerError(err.response?.data?.message || 'Đăng ký thất bại');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const fields = [
+    { name: 'name', label: 'Tên hiển thị', type: 'text' },
+    { name: 'email', label: 'Email', type: 'email' },
+    { name: 'password', label: 'Mật khẩu', type: 'password' },
+    { name: 'confirmPassword', label: 'Nhập lại mật khẩu', type: 'password' },
+  ];
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <h1 className="text-xl font-semibold">Đăng ký</h1>
+
+      {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+
+      {fields.map(({ name, label, type }) => (
+        <div key={name}>
+          <label htmlFor={name} className="block text-sm font-medium">{label}</label>
+          <input
+            id={name}
+            name={name}
+            type={type}
+            value={form[name]}
+            onChange={handleChange}
+            className="mt-1 w-full rounded-lg border px-3 py-2"
+          />
+          {errors[name] && <p className="mt-1 text-sm text-red-600">{errors[name]}</p>}
+        </div>
+      ))}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded-lg bg-sky-600 py-2 text-white disabled:opacity-60"
+      >
+        {submitting ? 'Đang tạo tài khoản...' : 'Đăng ký'}
+      </button>
+
+      <p className="text-sm">
+        Đã có tài khoản? <Link to="/login" className="text-sky-600">Đăng nhập</Link>
+      </p>
+    </form>
+  );
+};
 
 export default RegisterPage;
