@@ -62,3 +62,7 @@ export const login = async (req, res, next) => {
     next(err);
   }
 };
+
+export const me = (req, res) => {
+  res.json({ user: toPublicUser(req.user) });
+};
