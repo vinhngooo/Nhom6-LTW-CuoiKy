@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { authenticate } from '../services/teammates.js';
+import { deleteComment } from '../controllers/comment.controller.js';
 
 // TV4 – Bình luận
-// DELETE /api/comments/:id
+// DELETE /api/comments/:id  (chủ bình luận hoặc admin)
 const router = Router();
 
-router.use(notImplemented('TV4'));
+router.delete('/:id', authenticate, deleteComment);
 
 export default router;
