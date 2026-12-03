@@ -5,16 +5,18 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import store from './store/index.js';
 import './index.css';
+import { AuthProvider } from './contexts/AuthContext';
 
 // Provider sẽ bọc thêm ở đây:
-//   TV4: <Provider store={store}> (Redux Toolkit) – đã gắn
-//   TV2: <AuthProvider>   TV1: <ThemeProvider>
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AuthProvider>
     </Provider>
-  </StrictMode>,
+  </StrictMode>
 );
