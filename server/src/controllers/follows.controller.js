@@ -45,3 +45,44 @@ export const unfollowUser = async (req, res, next) => {
     next(err);
   }
 };
+
+// Dùng chung cho followers và following, chỉ khác cột lọc và cột lấy ra
+const listFollows = async (req, res, next, { match, pick }) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) throw new AppError('id không hợp lệ', 400);
+
+    const user = await User.findById(id);
+    if (!user) throw new AppError('Không tìm thấy người dùng', 404);
+
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 50);
+    const filter = { [match]: id };
+
+    const [items, total] = await Promise.all([
+      Follow.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate(pick, 'name avatar bio'),
+      Follow.countDocuments(filter),
+    ]);
+
+    res.json({
+      users: items.map((item) => item[pick]).filter(Boolean),
+      total,
+      page,
+      hasMore: page * limit < total,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Ai đang theo dõi :id
+export const getFollowers = (req, res, next) =>
+  listFollows(req, res, next, { match: 'following', pick: 'follower' });
+
+// :id đang theo dõi ai
+export const getFollowing = (req, res, next) =>
+  listFollows(req, res, next, { match: 'follower', pick: 'following' });
