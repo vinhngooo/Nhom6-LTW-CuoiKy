@@ -86,3 +86,17 @@ export const getFollowers = (req, res, next) =>
 // :id đang theo dõi ai
 export const getFollowing = (req, res, next) =>
   listFollows(req, res, next, { match: 'follower', pick: 'following' });
+
+// Người đang đăng nhập có đang theo dõi :userId không
+export const checkFollowing = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    if (!mongoose.isValidObjectId(userId)) {
+      throw new AppError('userId không hợp lệ', 400);
+    }
+    const exists = await Follow.exists({ follower: req.user._id, following: userId });
+    res.json({ following: Boolean(exists) });
+  } catch (err) {
+    next(err);
+  }
+};
