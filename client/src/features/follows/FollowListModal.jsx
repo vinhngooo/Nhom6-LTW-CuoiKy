@@ -12,8 +12,11 @@ const FollowListModal = ({ userId, type, onClose }) => {
   // Nối thêm kết quả của trang mới vào danh sách đã có
   useEffect(() => {
     if (!data) return;
-    setUsers((prev) => (page === 1 ? data.users : [...prev, ...data.users]));
-  }, [data, page]);
+    setUsers((prev) => {
+      const seen = new Set(prev.map((u) => u._id));
+      return [...prev, ...data.users.filter((u) => !seen.has(u._id))];
+    });
+  }, [data]);
 
   // Nhấn Esc để đóng
   useEffect(() => {
