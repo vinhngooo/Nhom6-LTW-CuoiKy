@@ -27,7 +27,8 @@
 
 /*
  * Màu theo ngữ cảnh (Figma: sand/50, white, navy/900, neutral/muted, neutral/border).
- * Giao diện tối chỉ dùng lại các màu xanh thẳm có sẵn ở trên.
+ * Giao diện tối (chỉ khi người dùng tự chọn) dùng lại màu xanh thẳm có sẵn ở trên:
+ * nền trang và thẻ cùng màu navy/900, phân tách bằng đường kẻ navy/700.
  */
 :root {
   --noma-page: #faf7f2;
@@ -39,10 +40,10 @@
 
 .dark {
   --noma-page: #0b1f3a;
-  --noma-surface: #163a63;
+  --noma-surface: #0b1f3a;
   --noma-ink: #ffffff;
   --noma-muted: #e4ecf5;
-  --noma-line: #2d5d8f;
+  --noma-line: #163a63;
 }
 
 @theme inline {
