@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { authenticate } from '../services/teammates.js';
+import { getFeed } from '../controllers/feed.controller.js';
 
 // TV4 – Bảng tin
 // GET /api/feed?page=&limit=  → { items, page, hasMore }
 const router = Router();
 
-router.use(notImplemented('TV4'));
+router.get('/', authenticate, getFeed);
 
 export default router;
