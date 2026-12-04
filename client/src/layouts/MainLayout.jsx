@@ -1,51 +1,23 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import { Outlet } from 'react-router-dom';
+import SidebarContent from '../components/layout/SidebarContent.jsx';
+import MobileHeader from '../components/layout/MobileHeader.jsx';
+import Footer from '../components/layout/Footer.jsx';
 
-// TV1 – layout chính. Bản base chỉ có khung tối thiểu, TV1 thiết kế lại.
-const navItems = [
-  { to: '/', label: 'Khám phá', end: true },
-  { to: '/feed', label: 'Bảng tin' },
-  { to: '/search', label: 'Tìm kiếm' },
-  { to: '/posts/new', label: 'Đăng bài' },
-  { to: '/notifications', label: 'Thông báo' },
-];
-
-const navClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium ${
-    isActive ? 'bg-brand-500 text-white' : 'text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700'
-  }`;
-
+// TV1 – layout chính theo Figma: thanh bên trái 264px cố định + vùng nội dung.
+// Màn hẹp (< 1024px): ẩn thanh bên, thay bằng header có nút hamburger.
 const MainLayout = () => (
-  <div className="flex min-h-screen flex-col">
-    <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="text-lg font-bold text-brand-600">
-          Noma
-        </Link>
-        <nav aria-label="Điều hướng chính" className="flex flex-wrap gap-1">
-          {navItems.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end} className={navClass}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          {/* Header đầy đủ làm ở PR feature/main-layout, tạm đặt nút đổi giao diện ở đây */}
-          <ThemeToggle />
-          <Link to="/login" className="text-sm font-medium text-brand-600 hover:underline">
-            Đăng nhập
-          </Link>
-        </div>
-      </div>
-    </header>
+  <div className="flex min-h-screen bg-page">
+    <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 border-r border-line bg-surface lg:block">
+      <SidebarContent />
+    </aside>
 
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-      <Outlet />
-    </main>
-
-    <footer className="border-t border-line py-4 text-center text-sm text-muted">
-      © Noma – BTL Lập trình Web
-    </footer>
+    <div className="flex min-w-0 flex-1 flex-col">
+      <MobileHeader />
+      <main className="flex-1 px-4 py-6 lg:px-10 lg:pt-7">
+        <Outlet />
+      </main>
+      <Footer className="px-4 pb-6 lg:px-10" />
+    </div>
   </div>
 );
 
