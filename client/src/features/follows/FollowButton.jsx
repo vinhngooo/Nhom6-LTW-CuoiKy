@@ -10,7 +10,7 @@ const FollowButton = ({ userId, onChange }) => {
   const navigate = useNavigate();
 
   const isSelf = user && String(user.id) === String(userId);
-  const { data } = useFetch(user && !isSelf ? `/follows/${userId}` : null);
+  const { data, error } = useFetch(user && !isSelf ? `/follows/${userId}` : null);
 
   const [following, setFollowing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ const FollowButton = ({ userId, onChange }) => {
     <button
       type="button"
       onClick={handleClick}
-      disabled={busy || (user && data === null)}
+      disabled={busy || (user && data === null && !error)}
       className={`rounded-lg px-4 py-1.5 text-sm font-medium disabled:opacity-60 ${
         following ? 'border text-slate-700' : 'bg-sky-600 text-white'
       }`}
