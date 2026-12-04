@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { authenticate } from '../middlewares/auth.js';
+import { createReport } from '../controllers/report.controller.js';
 
-// TV5 – Báo cáo vi phạm
-// POST /api/reports (body: { postId, reason })
 const router = Router();
 
-router.use(notImplemented('TV5'));
+router.post('/', authenticate, createReport);
 
 export default router;
