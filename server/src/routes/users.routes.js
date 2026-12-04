@@ -1,14 +1,20 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
 import { getFollowers, getFollowing } from '../controllers/follows.controller.js';
+import { getUserProfile, updateMe, updateMyAvatar } from '../controllers/users.controller.js';
+import { authenticate } from '../middlewares/auth.js';
+import uploadAvatar from '../middlewares/uploadAvatar.js';
+import validate from '../middlewares/validate.js';
+import { updateMeRules } from '../validators/user.validator.js';
 
-// TV1 – Trang cá nhân
 const router = Router();
+
+// TV1 – Trang cá nhân. Route "/me" phải khai báo TRƯỚC "/:id"
+router.patch('/me', authenticate, updateMeRules, validate, updateMe);
+router.patch('/me/avatar', authenticate, uploadAvatar, updateMyAvatar);
+router.get('/:id', getUserProfile);
 
 // TV2 – Theo dõi (khách cũng xem được nên không cần authenticate)
 router.get('/:id/followers', getFollowers);
 router.get('/:id/following', getFollowing);
-
-router.use(notImplemented('TV1, TV2'));
 
 export default router;
