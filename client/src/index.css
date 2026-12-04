@@ -1,17 +1,58 @@
 @import 'tailwindcss';
 
-/* Chế độ tối bật bằng class "dark" trên thẻ <html> (TV1 làm ThemeContext) */
+/* Chế độ tối bật bằng class "dark" trên thẻ <html> (do ThemeContext gắn) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* TV1: khai báo màu và font của Noma tại đây */
+/* Màu và font của Noma, lấy đúng theo biến trong Figma (link trong README) */
 @theme {
-  --color-brand-50: #eef7f6;
-  --color-brand-500: #1f8a7e;
-  --color-brand-600: #18736a;
-  --color-brand-700: #145c55;
+  --color-navy-900: #0b1f3a;
+  --color-navy-700: #163a63;
+  --color-navy-500: #2d5d8f;
+  --color-navy-100: #e4ecf5;
+
+  --color-desert-600: #c4652f;
+  --color-desert-500: #d97b3f;
+  --color-desert-300: #edb98a;
+  --color-desert-100: #fbebdd;
+
+  --color-sand-50: #faf7f2;
+
+  /* brand-* là tên cũ trong base, trỏ sang cam sa mạc để code cũ vẫn đúng màu */
+  --color-brand-500: #d97b3f;
+  --color-brand-600: #c4652f;
+
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+/*
+ * Màu theo ngữ cảnh (Figma: sand/50, white, navy/900, neutral/muted, neutral/border).
+ * Giao diện tối chỉ dùng lại các màu xanh thẳm có sẵn ở trên.
+ */
+:root {
+  --noma-page: #faf7f2;
+  --noma-surface: #ffffff;
+  --noma-ink: #0b1f3a;
+  --noma-muted: #6e6a64;
+  --noma-line: #ece6dc;
+}
+
+.dark {
+  --noma-page: #0b1f3a;
+  --noma-surface: #163a63;
+  --noma-ink: #ffffff;
+  --noma-muted: #e4ecf5;
+  --noma-line: #2d5d8f;
+}
+
+@theme inline {
+  --color-page: var(--noma-page);
+  --color-surface: var(--noma-surface);
+  --color-ink: var(--noma-ink);
+  --color-muted: var(--noma-muted);
+  --color-line: var(--noma-line);
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100;
+  @apply bg-page font-sans text-ink antialiased;
 }
