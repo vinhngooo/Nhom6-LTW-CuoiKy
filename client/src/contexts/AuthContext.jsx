@@ -51,7 +51,10 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   }, []);
 
-  const value = { user, loading, login, register, logout };
+  // TV1: cập nhật user sau khi sửa hồ sơ / đổi ảnh đại diện
+  const updateUser = useCallback((nextUser) => setUser(nextUser), []);
+
+  const value = { user, loading, login, register, logout, updateUser };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
