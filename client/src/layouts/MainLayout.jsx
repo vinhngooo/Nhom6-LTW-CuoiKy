@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import ThemeToggle from '../components/common/ThemeToggle.jsx';
 
 // TV1 – layout chính. Bản base chỉ có khung tối thiểu, TV1 thiết kế lại.
 const navItems = [
@@ -16,7 +17,7 @@ const navClass = ({ isActive }) =>
 
 const MainLayout = () => (
   <div className="flex min-h-screen flex-col">
-    <header className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+    <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="text-lg font-bold text-brand-600">
           Noma
@@ -28,9 +29,13 @@ const MainLayout = () => (
             </NavLink>
           ))}
         </nav>
-        <Link to="/login" className="text-sm font-medium text-brand-600 hover:underline">
-          Đăng nhập
-        </Link>
+        <div className="flex items-center gap-3">
+          {/* Header đầy đủ làm ở PR feature/main-layout, tạm đặt nút đổi giao diện ở đây */}
+          <ThemeToggle />
+          <Link to="/login" className="text-sm font-medium text-brand-600 hover:underline">
+            Đăng nhập
+          </Link>
+        </div>
       </div>
     </header>
 
@@ -38,7 +43,7 @@ const MainLayout = () => (
       <Outlet />
     </main>
 
-    <footer className="border-t border-slate-200 py-4 text-center text-sm text-slate-500 dark:border-slate-700">
+    <footer className="border-t border-line py-4 text-center text-sm text-muted">
       © Noma – BTL Lập trình Web
     </footer>
   </div>
