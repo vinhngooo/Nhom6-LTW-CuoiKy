@@ -1,36 +1,35 @@
-import mongoose from 'mongoose';
 import Post from '../models/Post.js';
+import Follow from '../models/Follow.js';
 import AppError from '../utils/AppError.js';
 
 const getUserId = (user) => String(user?._id ?? user?.id ?? '');
 const getAuthorId = (post) => String(post.author?._id ?? post.author);
 
-const getFollowModel = () => {
-  const Follow = mongoose.models.Follow;
-  if (!Follow) throw new AppError('Chưa có model Follow để kiểm tra quyền xem bài', 500);
-  return Follow;
-};
-
 export const userCanViewPost = async (post, user) => {
+  const isAdmin = user?.role === 'admin';
+  if (post.hidden && !isAdmin) return false;
   if (post.visibility !== 'followers') return true;
   if (!user) return false;
 
   const userId = getUserId(user);
   const authorId = getAuthorId(post);
 
-  if (user.role === 'admin' || userId === authorId) return true;
+  if (isAdmin || userId === authorId) return true;
 
-  const follow = await getFollowModel().exists({ follower: userId, following: authorId });
+  const follow = await Follow.exists({ follower: userId, following: authorId });
   return Boolean(follow);
 };
 
 export const buildVisibleFilter = async (user) => {
   if (user?.role === 'admin') return {};
-  if (!user) return { visibility: 'public' };
+
+  const notHidden = { hidden: { $ne: true } };
+  if (!user) return { ...notHidden, visibility: 'public' };
 
   const userId = getUserId(user);
-  const following = await getFollowModel().find({ follower: userId }).distinct('following');
+  const following = await Follow.find({ follower: userId }).distinct('following');
   return {
+    ...notHidden,
     $or: [{ visibility: 'public' }, { author: { $in: [...following, userId] } }],
   };
 };
@@ -39,6 +38,10 @@ const canViewPost = async (req, res, next) => {
   const postId = req.params.id ?? req.params.postId;
   const post = await Post.findById(postId);
   if (!post) throw new AppError('Không tìm thấy bài viết', 404);
+
+  if (post.hidden && req.user?.role !== 'admin') {
+    throw new AppError('Không tìm thấy bài viết', 404);
+  }
 
   if (!(await userCanViewPost(post, req.user))) {
     if (!req.user) throw new AppError('Vui lòng đăng nhập để xem bài viết này', 401);
