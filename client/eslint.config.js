@@ -27,6 +27,20 @@ export default [
       'prefer-arrow-callback': 'error',
       'prefer-template': 'warn',
       'object-shorthand': 'warn',
+
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'prefer-arrow-callback': 'error',
+      'func-style': ['error', 'expression'],
+      'object-shorthand': 'error',
+      'prefer-template': 'warn',
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: "CallExpression[callee.property.name='then']",
+          message: 'Dùng async/await thay cho .then()',
+        },
+      ],
     },
   },
 ];
