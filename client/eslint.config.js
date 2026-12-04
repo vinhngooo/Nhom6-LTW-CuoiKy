@@ -18,22 +18,13 @@ export default [
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...js.configs.recommended.rules,
-      ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+         
       'no-var': 'error',
       'prefer-const': 'error',
       'prefer-arrow-callback': 'error',
       'prefer-template': 'warn',
-      'object-shorthand': 'warn',
-
-      'no-var': 'error',
-      'prefer-const': 'error',
-      'prefer-arrow-callback': 'error',
-      'func-style': ['error', 'expression'],
       'object-shorthand': 'error',
-      'prefer-template': 'warn',
+      'func-style': ['error', 'expression'],
       'no-restricted-syntax': [
         'warn',
         {
