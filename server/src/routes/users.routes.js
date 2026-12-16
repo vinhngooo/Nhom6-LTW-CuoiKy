@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getFollowers, getFollowing } from '../controllers/follows.controller.js';
 import {
+  getUserPlaces,
   getUserPosts,
   getUserProfile,
   getUserStats,
@@ -21,6 +22,7 @@ router.patch('/me/avatar', authenticate, uploadAvatar, updateMyAvatar);
 router.get('/:id', getUserProfile);
 router.get('/:id/posts', optionalAuth, getUserPosts);
 router.get('/:id/stats', optionalAuth, getUserStats);
+router.get('/:id/places', optionalAuth, getUserPlaces);
 
 // TV2 – Theo dõi (khách cũng xem được nên không cần authenticate)
 router.get('/:id/followers', getFollowers);
