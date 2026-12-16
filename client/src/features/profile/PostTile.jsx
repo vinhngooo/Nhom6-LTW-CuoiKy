@@ -22,7 +22,7 @@ const PostTile = ({ post }) => {
   return (
     <Link
       to={`/posts/${post._id}`}
-      className="group relative block aspect-[340/400] overflow-hidden rounded-[18px] bg-navy-700"
+      className="group relative block aspect-[340/400] overflow-hidden rounded-[18px] bg-navy-700 dark:bg-subtle"
     >
       {cover && (
         <img
@@ -32,7 +32,7 @@ const PostTile = ({ post }) => {
           className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,31,58,0)_45%,rgba(11,31,58,0.85)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,31,58,0)_45%,rgba(11,31,58,0.85)_100%)] dark:bg-[linear-gradient(to_bottom,rgba(0,0,0,0)_40%,rgba(0,0,0,0.8)_100%)]" />
 
       {/* Số lượt thích: chỉ hiện khi API bài viết có trường này (TV4) */}
       {likes !== undefined && (

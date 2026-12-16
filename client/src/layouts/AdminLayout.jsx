@@ -21,7 +21,7 @@ const AdminLayout = () => {
         <Link to="/" aria-label="Noma – về trang khám phá" className="mb-1 inline-flex">
           <Logo />
         </Link>
-        <p className="mb-5 text-xs font-medium text-desert-600 lg:mb-7">QUẢN TRỊ</p>
+        <p className="mb-5 text-xs font-medium text-tint-ink lg:mb-7">QUẢN TRỊ</p>
 
         <nav aria-label="Điều hướng quản trị" className="flex gap-1.5 overflow-x-auto lg:flex-col">
           {adminNav.map(({ to, label, icon, end }) => (

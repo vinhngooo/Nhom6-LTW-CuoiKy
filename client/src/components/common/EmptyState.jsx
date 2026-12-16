@@ -12,7 +12,7 @@ const EmptyState = ({ icon, title, description, action, className = '' }) => (
     className={`flex flex-col items-center rounded-[18px] border border-line bg-surface px-6 py-10 text-center ${className}`}
   >
     {icon && (
-      <span className="mb-4 inline-flex size-12 items-center justify-center rounded-xl bg-navy-100 text-navy-700">
+      <span className="mb-4 inline-flex size-12 items-center justify-center rounded-xl bg-subtle text-ink-soft">
         {icon}
       </span>
     )}

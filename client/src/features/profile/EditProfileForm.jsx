@@ -130,7 +130,7 @@ const EditProfileForm = ({ user }) => {
             Đổi ảnh đại diện
           </Button>
           <p className="text-xs font-medium text-muted">JPG, PNG hoặc WEBP, tối đa 2 MB</p>
-          {errors.avatar && <p className="text-xs font-medium text-red-600">{errors.avatar}</p>}
+          {errors.avatar && <p className="text-xs font-medium text-danger">{errors.avatar}</p>}
           <input
             ref={fileInputRef}
             type="file"
@@ -163,7 +163,7 @@ const EditProfileForm = ({ user }) => {
           error={errors.bio}
           placeholder="Bạn là người đi đường thế nào?"
         />
-        <p className={`self-end text-xs font-medium ${values.bio.length > BIO_MAX ? 'text-red-600' : 'text-muted'}`}>
+        <p className={`self-end text-xs font-medium ${values.bio.length > BIO_MAX ? 'text-danger' : 'text-muted'}`}>
           {values.bio.length}/{BIO_MAX}
         </p>
       </div>
