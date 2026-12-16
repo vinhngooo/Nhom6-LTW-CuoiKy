@@ -45,7 +45,7 @@ const ProfileContent = ({ id }) => {
   if (profileRes.loading) {
     return (
       <div className="flex justify-center py-24">
-        <Spinner size="lg" className="text-desert-500" />
+        <Spinner size="lg" className="text-primary" />
       </div>
     );
   }

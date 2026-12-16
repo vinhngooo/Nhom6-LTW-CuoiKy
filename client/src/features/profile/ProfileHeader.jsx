@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import Avatar from '../../components/common/Avatar.jsx';
 import Button from '../../components/common/Button.jsx';
+import TopoPattern from '../../components/common/TopoPattern.jsx';
+import { formatMonthYear } from '../../utils/formatNumber';
 import { useToast } from '../../contexts/ToastContext';
 import FollowButton from '../follows/FollowButton.jsx';
 
@@ -8,6 +10,13 @@ const EditIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M12 20h9" />
     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="18" height="18" x="3" y="4" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
   </svg>
 );
 
@@ -19,7 +28,8 @@ const SendIcon = () => (
 );
 
 // Phần đầu trang cá nhân theo Figma: ảnh bìa, ảnh đại diện, tên, giới thiệu, nút thao tác.
-// Ảnh bìa: model User chưa có trường ảnh bìa nên dùng ảnh của bài mới nhất (không có thì để nền xanh sương).
+// Ảnh bìa: model User chưa có trường ảnh bìa nên dùng ảnh của bài mới nhất.
+// Chưa có ảnh thì dùng dải màu nhấn nhạt -> nền trang với hoạ tiết đường đồng mức, hợp chủ đề du lịch.
 const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
   const toast = useToast();
 
@@ -33,25 +43,32 @@ const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
   };
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="h-40 overflow-hidden rounded-3xl bg-subtle sm:h-[220px] dark:bg-[linear-gradient(135deg,#1c1c1c_0%,#241a13_100%)]">
-        {coverImage && <img src={coverImage} alt="" className="size-full object-cover" />}
+    <section className="flex flex-col">
+      <div className="relative h-44 overflow-hidden rounded-3xl bg-linear-120 from-tint via-page to-subtle text-ink/[0.09] sm:h-[220px]">
+        {coverImage ? <img src={coverImage} alt="" className="size-full object-cover" /> : <TopoPattern />}
       </div>
 
-      <div className="flex flex-col gap-5 sm:pl-8 lg:flex-row lg:items-end lg:gap-6">
+      {/* Ảnh đại diện đè lên mép dưới ảnh bìa */}
+      <div className="flex flex-col gap-4 px-4 sm:px-8 lg:flex-row lg:items-end lg:gap-6">
         <Avatar
           name={profile.name}
           src={profile.avatar}
-          size={128}
-          className="font-display ring-[6px] ring-page"
+          size={120}
+          className="relative z-10 -mt-14 self-start font-display ring-[6px] ring-page sm:-mt-16"
         />
 
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">{profile.name}</h1>
-          {profile.bio && <p className="mt-1.5 max-w-[520px] text-sm text-ink-soft">{profile.bio}</p>}
+        <div className="min-w-0 flex-1 lg:pb-1">
+          <h1 className="font-display text-[30px] font-semibold leading-tight text-ink sm:text-[34px]">{profile.name}</h1>
+          {profile.bio && <p className="mt-1.5 max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{profile.bio}</p>}
+          {profile.createdAt && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-muted">
+              <CalendarIcon />
+              Tham gia từ {formatMonthYear(profile.createdAt)}
+            </p>
+          )}
         </div>
 
-        <div className="flex items-center gap-2.5 pb-1">
+        <div className="flex items-center gap-2.5 lg:pb-1.5">
           {isMe ? (
             <Button as={Link} to="/settings/profile" variant="outline" icon={<EditIcon />}>
               Chỉnh sửa hồ sơ

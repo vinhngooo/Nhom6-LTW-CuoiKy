@@ -74,7 +74,7 @@ const RegisterPage = () => {
             type={type}
             value={form[name]}
             onChange={handleChange}
-            className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-desert-500"
+            className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
           />
           {errors[name] && <p className="mt-1 text-sm text-danger">{errors[name]}</p>}
         </div>
@@ -83,7 +83,7 @@ const RegisterPage = () => {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full cursor-pointer rounded-full bg-desert-500 py-3 text-sm font-semibold text-white transition-colors hover:bg-desert-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full cursor-pointer rounded-full bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Đang tạo tài khoản...' : 'Đăng ký'}
       </button>

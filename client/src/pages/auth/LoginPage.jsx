@@ -59,7 +59,7 @@ const LoginPage = () => {
           type="email"
           value={form.email}
           onChange={handleChange}
-          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-desert-500"
+          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
         />
         {errors.email && <p className="mt-1 text-sm text-danger">{errors.email}</p>}
       </div>
@@ -72,7 +72,7 @@ const LoginPage = () => {
           type="password"
           value={form.password}
           onChange={handleChange}
-          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-desert-500"
+          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
         />
         {errors.password && <p className="mt-1 text-sm text-danger">{errors.password}</p>}
       </div>
@@ -80,7 +80,7 @@ const LoginPage = () => {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full cursor-pointer rounded-full bg-desert-500 py-3 text-sm font-semibold text-white transition-colors hover:bg-desert-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full cursor-pointer rounded-full bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
       </button>

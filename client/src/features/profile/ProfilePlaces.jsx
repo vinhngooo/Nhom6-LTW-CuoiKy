@@ -19,7 +19,7 @@ const MapIcon = () => (
 
 const MapLoading = () => (
   <div className="flex h-full items-center justify-center rounded-[18px] border border-line bg-surface">
-    <Spinner size="lg" label="Đang tải bản đồ" className="text-desert-500" />
+    <Spinner size="lg" label="Đang tải bản đồ" className="text-primary" />
   </div>
 );
 
@@ -31,7 +31,7 @@ const ProfilePlaces = ({ userId, isMe }) => {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <Spinner size="lg" className="text-desert-500" />
+        <Spinner size="lg" className="text-primary" />
       </div>
     );
   }
@@ -109,7 +109,7 @@ const ProfilePlaces = ({ userId, isMe }) => {
                   >
                     <span
                       className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                        active ? 'bg-desert-600 text-white' : 'bg-subtle text-ink-soft'
+                        active ? 'bg-primary text-white' : 'bg-subtle text-ink-soft'
                       }`}
                     >
                       {index + 1}

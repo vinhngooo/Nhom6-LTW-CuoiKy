@@ -10,7 +10,7 @@ const ToastContext = createContext(null);
 
 // Chấm màu nhỏ phân biệt loại thông báo. Nền dùng màu feature: xanh thẳm khi sáng, xám đen khi tối
 const DOT = {
-  success: 'bg-desert-500',
+  success: 'bg-primary',
   error: 'bg-red-500',
   info: 'bg-white/70',
 };
