@@ -25,7 +25,7 @@ const PostTile = ({ post }) => {
   return (
     <Link
       to={`/posts/${post._id}`}
-      className={`group relative block aspect-[4/3] overflow-hidden rounded-[18px] transition duration-300 hover:-translate-y-1 hover:shadow-pop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desert-500 sm:aspect-[340/400] ${
+      className={`group relative block aspect-[4/3] overflow-hidden rounded-[18px] transition duration-300 hover:-translate-y-1 hover:shadow-pop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:aspect-[340/400] ${
         cover ? 'bg-navy-700 dark:bg-subtle' : 'border border-line bg-linear-160 from-tint via-surface to-subtle'
       }`}
     >
@@ -53,7 +53,7 @@ const PostTile = ({ post }) => {
       {/* Số lượt thích: chỉ hiện khi API bài viết có trường này (TV4) */}
       {likes !== undefined && (
         <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-navy-900">
-          <span className="text-desert-500">
+          <span className="text-primary">
             <HeartIcon />
           </span>
           {formatCount(likes)}
@@ -63,7 +63,7 @@ const PostTile = ({ post }) => {
       <div className="absolute inset-x-5 bottom-5 flex flex-col gap-1.5">
         <h3 className={`line-clamp-2 font-display text-[19px] font-semibold leading-snug ${text}`}>{post.title}</h3>
         <p className={`flex items-center gap-1.5 text-xs font-medium ${cover ? 'text-white' : 'text-ink-soft'}`}>
-          <span className={cover ? 'text-desert-300' : 'text-tint-ink'}>
+          <span className={cover ? 'text-primary-soft' : 'text-tint-ink'}>
             <PinIcon />
           </span>
           <span className="truncate">

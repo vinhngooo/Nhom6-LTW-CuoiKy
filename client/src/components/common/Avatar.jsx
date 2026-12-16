@@ -9,7 +9,7 @@ const getInitials = (name = '') => {
   return `${first}${last}`.toUpperCase();
 };
 
-// Hai cặp màu dùng cho ảnh đại diện trong Figma: xanh sương / cát
+// Hai cặp màu cho ảnh đại diện: nền nhạt / nền màu nhấn nhạt (đổi theo giao diện sáng/tối)
 const TONES = ['bg-subtle text-ink-soft', 'bg-tint text-tint-ink'];
 
 // Cùng một tên thì luôn ra cùng một màu

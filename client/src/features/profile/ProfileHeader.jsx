@@ -29,7 +29,7 @@ const SendIcon = () => (
 
 // Phần đầu trang cá nhân theo Figma: ảnh bìa, ảnh đại diện, tên, giới thiệu, nút thao tác.
 // Ảnh bìa: model User chưa có trường ảnh bìa nên dùng ảnh của bài mới nhất.
-// Chưa có ảnh thì dùng dải màu cát -> xanh sương với hoạ tiết đường đồng mức, hợp chủ đề du lịch.
+// Chưa có ảnh thì dùng dải màu nhấn nhạt -> nền trang với hoạ tiết đường đồng mức, hợp chủ đề du lịch.
 const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
   const toast = useToast();
 

@@ -43,7 +43,7 @@ const ProfilePostGrid = ({ posts, isMe }) => {
         ))}
       </div>
 
-      {loading && <Spinner size="lg" className="text-desert-500" />}
+      {loading && <Spinner size="lg" className="text-primary" />}
       {!loading && hasMore && (
         <Button variant="outline" onClick={loadMore}>
           Xem thêm

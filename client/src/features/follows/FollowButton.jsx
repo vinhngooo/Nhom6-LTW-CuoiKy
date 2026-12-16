@@ -48,7 +48,7 @@ const FollowButton = ({ userId, onChange }) => {
       onClick={handleClick}
       disabled={busy || (user && data === null && !error)}
       className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-        following ? 'border border-line text-ink hover:bg-subtle' : 'bg-desert-500 text-white hover:bg-desert-600'
+        following ? 'border border-line text-ink hover:bg-subtle' : 'bg-primary text-white hover:bg-primary-hover'
       }`}
     >
       {following ? 'Đang theo dõi' : 'Theo dõi'}

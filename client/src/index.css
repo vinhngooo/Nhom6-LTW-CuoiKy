@@ -15,11 +15,6 @@
   --color-desert-300: #edb98a;
   --color-desert-100: #fbebdd;
 
-  --color-sand-50: #faf7f2;
-
-  /* brand-* là tên cũ trong base, trỏ sang cam sa mạc để code cũ vẫn đúng màu */
-  --color-brand-500: #d97b3f;
-  --color-brand-600: #c4652f;
 
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;
@@ -32,23 +27,27 @@
  *   elevated  menu, modal, popup     line      đường kẻ, viền
  *   ink       chữ chính              ink-soft  chữ phụ đậm (mô tả, mục menu)
  *   muted     chữ phụ nhạt           subtle    nền nhạt: hover, mục đang chọn, ô icon
- *   tint      nền cam nhạt           tint-ink  chữ/link màu cam đọc được trên nền
- *   feature   thẻ nổi bật (tổng chi phí, toast)
- *   overlay   lớp phủ sau modal      danger    lỗi
- * Sáng: đúng màu Figma (sand/50, white, navy/900, neutral/muted, neutral/border).
- * Tối: nền đen trung tính, các lớp sáng dần lên (page < surface < elevated), cam giữ làm điểm nhấn.
+ *   primary   màu nhấn: nút chính, gạch chân tab, viền focus, chấm trên bản đồ
+ *   primary-hover  màu nhấn khi rê chuột     primary-soft  màu nhấn nhạt đặt trên ảnh tối
+ *   tint      nền màu nhấn nhạt      tint-ink  chữ/link màu nhấn đọc được trên nền
+ *   feature   nền toast              overlay   lớp phủ sau modal      danger    lỗi
+ * Sáng: một tông xanh nước biển (nền xanh sương, chữ xanh thẳm, nhấn xanh biển), không dùng be/cam.
+ * Tối: nền đen trung tính, các lớp sáng dần lên (page < surface < elevated), nhấn màu cam.
  */
 :root {
-  --noma-page: #faf7f2;
+  --noma-page: #f2f7fb;
   --noma-surface: #ffffff;
   --noma-elevated: #ffffff;
-  --noma-line: #ece6dc;
+  --noma-line: #dce6ef;
   --noma-ink: #0b1f3a;
-  --noma-ink-soft: #163a63;
-  --noma-muted: #6e6a64;
-  --noma-subtle: #e4ecf5;
-  --noma-tint: #fbebdd;
-  --noma-tint-ink: #c4652f;
+  --noma-ink-soft: #1d3f63;
+  --noma-muted: #5b6f84;
+  --noma-subtle: #e3edf6;
+  --noma-tint: #e0f1fb;
+  --noma-tint-ink: #0a6aa1;
+  --noma-primary: #0e7bbd;
+  --noma-primary-hover: #0a679f;
+  --noma-primary-soft: #8fd3f7;
   --noma-feature: #0b1f3a;
   --noma-overlay: rgb(11 31 58 / 0.6);
   --noma-danger: #dc2626;
@@ -66,6 +65,9 @@
   --noma-subtle: #242424;
   --noma-tint: #2b1c12;
   --noma-tint-ink: #f0a06c;
+  --noma-primary: #d97b3f;
+  --noma-primary-hover: #c4652f;
+  --noma-primary-soft: #edb98a;
   --noma-feature: #1c1c1c;
   --noma-overlay: rgb(0 0 0 / 0.72);
   --noma-danger: #f87171;
@@ -83,6 +85,9 @@
   --color-subtle: var(--noma-subtle);
   --color-tint: var(--noma-tint);
   --color-tint-ink: var(--noma-tint-ink);
+  --color-primary: var(--noma-primary);
+  --color-primary-hover: var(--noma-primary-hover);
+  --color-primary-soft: var(--noma-primary-soft);
   --color-feature: var(--noma-feature);
   --color-overlay: var(--noma-overlay);
   --color-danger: var(--noma-danger);

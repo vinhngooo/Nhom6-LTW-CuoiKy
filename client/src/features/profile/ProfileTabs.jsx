@@ -25,7 +25,7 @@ const BookmarkIcon = () => (
 
 const ICONS = { posts: <GridIcon />, map: <MapIcon />, saved: <BookmarkIcon /> };
 
-// Thanh tab theo Figma: chữ + icon, tab đang chọn có gạch chân cam
+// Thanh tab theo Figma: chữ + icon, tab đang chọn có gạch chân màu nhấn
 const ProfileTabs = ({ active, isMe, onChange }) => (
   <div role="tablist" aria-label="Nội dung trang cá nhân" className="flex gap-7 overflow-x-auto border-b border-line">
     {PROFILE_TABS.filter((tab) => !tab.onlyMe || isMe).map(({ key, label }) => {
@@ -45,7 +45,7 @@ const ProfileTabs = ({ active, isMe, onChange }) => (
             {ICONS[key]}
             {label}
           </span>
-          <span className={`h-[3px] rounded-sm ${selected ? 'bg-desert-500' : 'bg-transparent'}`} />
+          <span className={`h-[3px] rounded-sm ${selected ? 'bg-primary' : 'bg-transparent'}`} />
         </button>
       );
     })}

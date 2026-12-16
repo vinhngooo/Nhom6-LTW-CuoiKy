@@ -1,6 +1,6 @@
 import { formatCount, formatMoney } from '../../utils/formatNumber';
 
-// Hàng thống kê: thẻ trắng 4 số + thẻ cam nhạt bên phải hiển thị tổng chi phí (số liệu từ API /stats).
+// Hàng thống kê: thẻ trắng 4 số + thẻ màu nhấn nhạt bên phải hiển thị tổng chi phí (số liệu từ API /stats).
 const ProfileStats = ({ stats, followerCount, followingCount }) => {
   const items = [
     { label: 'Nhật ký', value: formatCount(stats?.postCount ?? 0) },

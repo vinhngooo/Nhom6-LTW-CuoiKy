@@ -8,13 +8,19 @@ import { formatMoney, formatMonthYear } from '../../utils/formatNumber';
 // TV1 – Bản đồ Leaflet các nơi đã đi. File này được tải lười (React.lazy) từ ProfilePlaces,
 // nên thư viện Leaflet chỉ tải về khi người xem mở tab "Bản đồ đã đi".
 
-// Nền bản đồ CARTO (dữ liệu OpenStreetMap): bản sáng hợp màu cát của Noma, có bản tối cho chế độ tối
+// Nền bản đồ CARTO (dữ liệu OpenStreetMap): bản sáng cho giao diện sáng, bản tối cho chế độ tối
 const TILES = {
   light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
   dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
 };
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+// Màu chấm theo màu nhấn của giao diện (giống --noma-primary trong index.css)
+const MARKER = {
+  light: { fill: '#0e7bbd', active: '#0a679f', stroke: '#ffffff' },
+  dark: { fill: '#d97b3f', active: '#c4652f', stroke: '#0a0a0a' },
+};
 
 const FIT_OPTIONS = { padding: [36, 36], maxZoom: 9 };
 const FOCUS_ZOOM = 11;
@@ -58,6 +64,7 @@ const PlacePopup = ({ place }) => (
 const PlacesMap = ({ places, selected, onSelect }) => {
   const { isDark } = useTheme();
   const markerRefs = useRef(new Map());
+  const markerColor = isDark ? MARKER.dark : MARKER.light;
 
   const bounds = useMemo(() => places.map((p) => [p.lat, p.lng]), [places]);
   const selectedPlace = places.find((p) => p.name === selected) ?? null;
@@ -82,9 +89,9 @@ const PlacesMap = ({ places, selected, onSelect }) => {
               center={[place.lat, place.lng]}
               radius={radiusFor(place.postCount) + (active ? 3 : 0)}
               pathOptions={{
-                color: isDark ? '#0a0a0a' : '#ffffff',
+                color: markerColor.stroke,
                 weight: 2,
-                fillColor: active ? '#c4652f' : '#d97b3f',
+                fillColor: active ? markerColor.active : markerColor.fill,
                 fillOpacity: 0.9,
               }}
               ref={(marker) => {
