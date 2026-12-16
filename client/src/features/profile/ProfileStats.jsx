@@ -1,7 +1,6 @@
 import { formatCount, formatMoney } from '../../utils/formatNumber';
 
-// Hàng thống kê theo Figma: thẻ trắng 4 số + thẻ xanh thẳm bên phải.
-// Thẻ xanh hiển thị tổng chi phí (số liệu có trong API /stats).
+// Hàng thống kê: thẻ trắng 4 số + thẻ cam nhạt bên phải hiển thị tổng chi phí (số liệu từ API /stats).
 const ProfileStats = ({ stats, followerCount, followingCount }) => {
   const items = [
     { label: 'Nhật ký', value: formatCount(stats?.postCount ?? 0) },
@@ -21,12 +20,10 @@ const ProfileStats = ({ stats, followerCount, followingCount }) => {
         ))}
       </dl>
 
-      <div className="flex flex-col justify-center gap-2.5 rounded-[18px] bg-feature px-[22px] py-[18px] lg:w-[380px] dark:border dark:border-line">
-        <div className="flex items-center gap-2">
-          <p className="flex-1 text-sm font-semibold text-white">Tổng chi phí các chuyến đi</p>
-          <p className="text-sm font-semibold text-desert-300">{formatMoney(stats?.totalCost ?? 0)}</p>
-        </div>
-        <p className="text-xs font-medium text-white/75">
+      <div className="flex flex-col justify-center gap-1 rounded-[18px] bg-tint px-[22px] py-4 lg:w-[380px]">
+        <p className="text-xs font-semibold text-tint-ink">Tổng chi phí các chuyến đi</p>
+        <p className="font-display text-[24px] font-semibold leading-tight text-ink">{formatMoney(stats?.totalCost ?? 0)}</p>
+        <p className="text-xs font-medium text-ink-soft">
           {stats?.postCount
             ? `Trung bình ${formatMoney(Math.round(stats.totalCost / stats.postCount))} mỗi chuyến`
             : 'Chưa có chuyến đi nào'}
