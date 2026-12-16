@@ -4,6 +4,7 @@ import Follow from '../models/Follow.js';
 import Post from '../models/Post.js';
 import { buildVisibleFilter } from '../middlewares/canViewPost.js';
 import AppError from '../utils/AppError.js';
+import { findPlaceCoords } from '../utils/placeCoords.js';
 import { removeAvatarFile } from '../middlewares/uploadAvatar.js';
 import { PROFILE_FIELDS } from '../validators/user.validator.js';
 
@@ -114,10 +115,81 @@ export const getUserStats = async (req, res) => {
         places: { $addToSet: { $toLower: { $trim: { input: '$location' } } } },
       },
     },
-    { $project: { _id: 0, postCount: 1, totalCost: 1, placeCount: { $size: '$places' } } },
   ]);
 
-  res.json(stats ?? { postCount: 0, placeCount: 0, totalCost: 0 });
+  if (!stats) return res.json({ postCount: 0, placeCount: 0, totalCost: 0 });
+
+  // Đếm địa điểm giống bản đồ: "Hội An" và "Phố cổ Hội An" là một nơi
+  const placeCount = new Set(stats.places.map((place) => findPlaceCoords(place)?.name ?? place)).size;
+  return res.json({ postCount: stats.postCount, placeCount, totalCost: stats.totalCost });
+};
+
+const MAX_PLACES = 200;
+
+// GET /api/users/:id/places -> { places: [...], unlocated: [...] }
+// Các nơi đã đi để vẽ bản đồ Leaflet. Chỉ tính những bài người đang xem được phép thấy.
+//   places:    nơi tra được toạ độ { name, lat, lng, postCount, totalCost, lastTravelDate, latestPost, locations }
+//   unlocated: nơi chưa có trong bảng toạ độ { name, postCount }, vẫn liệt kê để người xem biết
+export const getUserPlaces = async (req, res) => {
+  const { id } = req.params;
+  await ensureUserExists(id);
+
+  const match = Post.find().cast(Post, await buildUserPostsFilter(id, req.user));
+
+  // Gom bài theo địa điểm (không phân biệt hoa thường, bỏ khoảng trắng thừa).
+  // Sắp theo ngày đi giảm dần trước $group để $first là chuyến gần nhất.
+  const groups = await Post.aggregate([
+    { $match: match },
+    { $sort: { travelDate: -1, createdAt: -1 } },
+    {
+      $group: {
+        _id: { $toLower: { $trim: { input: '$location' } } },
+        name: { $first: { $trim: { input: '$location' } } },
+        postCount: { $sum: 1 },
+        totalCost: { $sum: { $ifNull: ['$cost', 0] } },
+        lastTravelDate: { $first: '$travelDate' },
+        latestPost: { $first: { _id: '$_id', title: '$title' } },
+      },
+    },
+    { $sort: { postCount: -1, lastTravelDate: -1 } },
+    { $limit: MAX_PLACES },
+  ]);
+
+  // "Hội An" và "Phố cổ Hội An" cùng ra một toạ độ: gộp lại để bản đồ không có 2 điểm chồng nhau
+  const byPlace = new Map();
+  const unlocated = [];
+
+  groups.forEach((group) => {
+    const coords = findPlaceCoords(group.name);
+    if (!coords) {
+      unlocated.push({ name: group.name, postCount: group.postCount });
+      return;
+    }
+
+    const current = byPlace.get(coords.name);
+    if (!current) {
+      byPlace.set(coords.name, {
+        ...coords,
+        postCount: group.postCount,
+        totalCost: group.totalCost,
+        lastTravelDate: group.lastTravelDate,
+        latestPost: group.latestPost,
+        locations: [group.name],
+      });
+      return;
+    }
+
+    current.postCount += group.postCount;
+    current.totalCost += group.totalCost;
+    current.locations.push(group.name);
+    if (group.lastTravelDate > current.lastTravelDate) {
+      current.lastTravelDate = group.lastTravelDate;
+      current.latestPost = group.latestPost;
+    }
+  });
+
+  const places = [...byPlace.values()].sort((a, b) => b.postCount - a.postCount);
+  res.json({ places, unlocated });
 };
 
 // PATCH /api/users/me  (body: { name?, bio? } – đã validate ở user.validator.js)

@@ -57,3 +57,56 @@
 body {
   @apply bg-page font-sans text-ink antialiased;
 }
+
+/*
+ * TV1 – Bản đồ Leaflet (trang cá nhân): popup, nút zoom và dòng ghi nguồn theo màu của Noma.
+ * leaflet.css tải sau file này (cùng chunk bản đồ), nên mọi rule đều bắt đầu bằng .noma-map
+ * để có độ ưu tiên cao hơn rule gốc của Leaflet.
+ */
+.noma-map .leaflet-container {
+  font-family: inherit;
+  background: var(--noma-page);
+}
+
+.noma-map .leaflet-popup-content-wrapper,
+.noma-map .leaflet-popup-tip {
+  background: var(--noma-surface);
+  color: var(--noma-ink);
+  box-shadow: 0 6px 24px rgb(11 31 58 / 0.18);
+}
+
+.noma-map .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+
+/* Leaflet tự thêm margin 1.3em cho <p> trong popup; khoảng cách đã có gap của flex lo */
+.noma-map .leaflet-popup-content p {
+  margin: 0;
+}
+
+.noma-map .leaflet-container a.noma-map-link {
+  color: var(--color-desert-600);
+}
+
+.noma-map .leaflet-container a.leaflet-popup-close-button {
+  color: var(--noma-muted);
+}
+
+.dark .noma-map .leaflet-container a.noma-map-link {
+  color: var(--color-desert-300);
+}
+
+.dark .noma-map .leaflet-bar a {
+  background: var(--noma-surface);
+  border-color: var(--noma-line);
+  color: var(--noma-ink);
+}
+
+.dark .noma-map .leaflet-container .leaflet-control-attribution {
+  background: rgb(11 31 58 / 0.8);
+  color: var(--noma-muted);
+}
+
+.dark .noma-map .leaflet-control-attribution a {
+  color: var(--color-desert-300);
+}
