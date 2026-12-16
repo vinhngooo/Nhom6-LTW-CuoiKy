@@ -82,7 +82,7 @@ const PlacesMap = ({ places, selected, onSelect }) => {
               center={[place.lat, place.lng]}
               radius={radiusFor(place.postCount) + (active ? 3 : 0)}
               pathOptions={{
-                color: isDark ? '#0b1f3a' : '#ffffff',
+                color: isDark ? '#0a0a0a' : '#ffffff',
                 weight: 2,
                 fillColor: active ? '#c4652f' : '#d97b3f',
                 fillOpacity: 0.9,

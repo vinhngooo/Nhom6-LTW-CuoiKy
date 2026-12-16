@@ -6,8 +6,8 @@ import Spinner from './Spinner.jsx';
 //   text    – chữ cam, không nền (liên kết "Đọc nhật ký →")
 const VARIANTS = {
   primary: 'bg-desert-500 text-white hover:bg-desert-600',
-  outline: 'border border-ink text-ink hover:bg-navy-100 dark:hover:bg-navy-700',
-  text: 'text-desert-600 hover:underline',
+  outline: 'border border-ink text-ink hover:bg-subtle',
+  text: 'text-tint-ink hover:underline',
 };
 
 // sm: "Theo dõi" · md: "Chỉnh sửa hồ sơ" · lg: "Viết nhật ký"

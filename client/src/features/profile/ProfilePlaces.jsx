@@ -78,7 +78,7 @@ const ProfilePlaces = ({ userId, isMe }) => {
           {selected && (
             <>
               {' · '}
-              <button type="button" onClick={() => setSelected(null)} className="cursor-pointer font-semibold text-desert-600 hover:underline">
+              <button type="button" onClick={() => setSelected(null)} className="cursor-pointer font-semibold text-tint-ink hover:underline">
                 Xem tất cả
               </button>
             </>
@@ -104,12 +104,12 @@ const ProfilePlaces = ({ userId, isMe }) => {
                     onClick={() => toggle(place.name)}
                     aria-pressed={active}
                     className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                      active ? 'bg-desert-100 dark:bg-navy-700' : 'hover:bg-page'
+                      active ? 'bg-tint' : 'hover:bg-subtle/60'
                     }`}
                   >
                     <span
                       className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                        active ? 'bg-desert-600 text-white' : 'bg-navy-100 text-navy-700'
+                        active ? 'bg-desert-600 text-white' : 'bg-subtle text-ink-soft'
                       }`}
                     >
                       {index + 1}

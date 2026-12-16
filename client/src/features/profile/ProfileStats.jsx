@@ -21,7 +21,7 @@ const ProfileStats = ({ stats, followerCount, followingCount }) => {
         ))}
       </dl>
 
-      <div className="flex flex-col justify-center gap-2.5 rounded-[18px] bg-navy-900 px-[22px] py-[18px] lg:w-[380px] dark:border dark:border-line">
+      <div className="flex flex-col justify-center gap-2.5 rounded-[18px] bg-feature px-[22px] py-[18px] lg:w-[380px] dark:border dark:border-line">
         <div className="flex items-center gap-2">
           <p className="flex-1 text-sm font-semibold text-white">Tổng chi phí các chuyến đi</p>
           <p className="text-sm font-semibold text-desert-300">{formatMoney(stats?.totalCost ?? 0)}</p>

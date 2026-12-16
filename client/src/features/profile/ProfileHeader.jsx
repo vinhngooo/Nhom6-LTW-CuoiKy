@@ -34,7 +34,7 @@ const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="h-40 overflow-hidden rounded-3xl bg-navy-100 sm:h-[220px]">
+      <div className="h-40 overflow-hidden rounded-3xl bg-subtle sm:h-[220px] dark:bg-[linear-gradient(135deg,#1c1c1c_0%,#241a13_100%)]">
         {coverImage && <img src={coverImage} alt="" className="size-full object-cover" />}
       </div>
 
@@ -48,7 +48,7 @@ const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
 
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[32px] font-semibold leading-tight text-ink">{profile.name}</h1>
-          {profile.bio && <p className="mt-1.5 max-w-[520px] text-sm text-navy-700 dark:text-navy-100">{profile.bio}</p>}
+          {profile.bio && <p className="mt-1.5 max-w-[520px] text-sm text-ink-soft">{profile.bio}</p>}
         </div>
 
         <div className="flex items-center gap-2.5 pb-1">
@@ -64,7 +64,7 @@ const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
             type="button"
             onClick={handleShare}
             aria-label="Sao chép liên kết trang cá nhân"
-            className="inline-flex size-[42px] cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-navy-100 dark:hover:bg-navy-700"
+            className="inline-flex size-[42px] cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-subtle"
           >
             <SendIcon />
           </button>

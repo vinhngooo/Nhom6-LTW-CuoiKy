@@ -42,7 +42,7 @@ const MobileHeader = () => {
           aria-label="Mở menu"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-navy-100 dark:hover:bg-navy-700"
+          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-subtle"
         >
           <MenuIcon size={24} />
         </button>
@@ -50,7 +50,7 @@ const MobileHeader = () => {
 
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-navy-900/60" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-0 bg-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
           <aside
             id="mobile-menu"
             aria-label="Menu"
@@ -62,7 +62,7 @@ const MobileHeader = () => {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng menu"
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-navy-100 hover:text-ink dark:hover:bg-navy-700"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-subtle hover:text-ink"
               >
                 <CloseIcon size={20} />
               </button>

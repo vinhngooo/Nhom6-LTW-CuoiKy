@@ -10,7 +10,7 @@ const getInitials = (name = '') => {
 };
 
 // Hai cặp màu dùng cho ảnh đại diện trong Figma: xanh sương / cát
-const TONES = ['bg-navy-100 text-navy-700', 'bg-desert-100 text-desert-600'];
+const TONES = ['bg-subtle text-ink-soft', 'bg-tint text-tint-ink'];
 
 // Cùng một tên thì luôn ra cùng một màu
 const pickTone = (name = '') => {
