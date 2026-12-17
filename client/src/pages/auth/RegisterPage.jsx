@@ -46,7 +46,12 @@ const RegisterPage = () => {
       await register(form.name.trim(), form.email, form.password);
       navigate('/', { replace: true });
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Đăng ký thất bại');
+      const details = err.response?.data?.details;
+      if (Array.isArray(details) && details.length > 0) {
+        setErrors(Object.fromEntries(details.map((d) => [d.field, d.message])));
+      } else {
+        setServerError(err.response?.data?.message || 'Đăng ký thất bại');
+      }
     } finally {
       setSubmitting(false);
     }

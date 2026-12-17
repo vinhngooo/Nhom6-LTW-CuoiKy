@@ -39,7 +39,13 @@ const LoginPage = () => {
       await login(form.email, form.password);
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Đăng nhập thất bại');
+      const details = err.response?.data?.details;
+      if (Array.isArray(details) && details.length > 0) {
+        // Lỗi theo từng trường: hiện dưới đúng ô
+        setErrors(Object.fromEntries(details.map((d) => [d.field, d.message])));
+      } else {
+        setServerError(err.response?.data?.message || 'Đăng nhập thất bại');
+      }
     } finally {
       setSubmitting(false);
     }
