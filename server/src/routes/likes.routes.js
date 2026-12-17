@@ -1,13 +1,12 @@
 import { Router } from 'express';
-import { authenticate } from '../services/teammates.js';
+import { authenticate } from '../middlewares/auth.js';
+import canViewPost from '../middlewares/canViewPost.js';
 import { likePost, unlikePost } from '../controllers/like.controller.js';
 
-// TV4 – Thích
-// POST /api/posts/:postId/likes | DELETE /api/posts/:postId/likes
-// mergeParams để đọc được req.params.postId
 const router = Router({ mergeParams: true });
 
-router.post('/', authenticate, likePost);
-router.delete('/', authenticate, unlikePost);
+router.post('/', authenticate, canViewPost, likePost);
+router.delete('/', authenticate, canViewPost, unlikePost);
 
 export default router;
+

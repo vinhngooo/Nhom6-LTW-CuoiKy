@@ -1,36 +1,64 @@
 import Like from '../models/Like.js';
+import Post from '../models/Post.js';
 import AppError from '../utils/AppError.js';
-import { Post, requireModel, currentUserId, notify } from '../services/teammates.js';
+import { createNotification } from '../services/notification.service.js';
 
-const findPostOr404 = async (postId) => {
-  const PostModel = requireModel(Post, 'Post', 'TV3');
-  const post = await PostModel.findById(postId).select('author likeCount');
-  if (!post) throw new AppError('Không tìm thấy bài viết', 404);
-  return { PostModel, post };
+const notifySafe = async (payload) => {
+  try {
+    await createNotification(payload);
+  } catch (err) {
+    console.error('Không tạo được thông báo:', err.message);
+  }
 };
 
-// POST /api/posts/:postId/likes
-// Unique index {user, post} chặn thích 2 lần: Mongo ném lỗi 11000, errorHandler đổi thành 409.
 export const likePost = async (req, res) => {
-  const userId = currentUserId(req);
-  const { PostModel, post } = await findPostOr404(req.params.postId);
+  const post = req.post;
 
-  await Like.create({ user: userId, post: post._id });
-  const updated = await PostModel.findByIdAndUpdate(post._id, { $inc: { likeCount: 1 } }, { new: true }).select('likeCount');
+  const existing = await Like.findOne({ post: post._id, user: req.user._id }).lean();
+  if (existing) {
+    throw new AppError('Bạn đã thích bài viết này rồi', 409);
+  }
 
-  await notify({ recipient: post.author, sender: userId, type: 'like', post: post._id });
+  // Tạo Like trước rồi mới tăng likeCount
+  await Like.create({ post: post._id, user: req.user._id });
+  const updatedPost = await Post.findByIdAndUpdate(
+    post._id,
+    { $inc: { likeCount: 1 } },
+    { new: true },
+  ).select('likeCount author');
 
-  res.status(201).json({ liked: true, likeCount: updated.likeCount });
+  // Tạo thông báo cho chủ bài viết (dùng actor, không tự thông báo cho chính mình)
+  if (String(post.author) !== String(req.user._id)) {
+    await notifySafe({
+      recipient: post.author,
+      actor: req.user._id,
+      type: 'like',
+      post: post._id,
+    });
+  }
+
+  res.status(201).json({
+    liked: true,
+    likeCount: Math.max(updatedPost?.likeCount ?? 0, 0),
+  });
 };
 
-// DELETE /api/posts/:postId/likes
 export const unlikePost = async (req, res) => {
-  const { PostModel, post } = await findPostOr404(req.params.postId);
+  const post = req.post;
 
-  const removed = await Like.findOneAndDelete({ user: currentUserId(req), post: post._id });
-  if (!removed) throw new AppError('Bạn chưa thích bài viết này', 404);
+  const deleted = await Like.findOneAndDelete({ post: post._id, user: req.user._id });
+  if (!deleted) {
+    throw new AppError('Bạn chưa thích bài viết này', 404);
+  }
 
-  const updated = await PostModel.findByIdAndUpdate(post._id, { $inc: { likeCount: -1 } }, { new: true }).select('likeCount');
+  const updatedPost = await Post.findByIdAndUpdate(
+    post._id,
+    { $inc: { likeCount: -1 } },
+    { new: true },
+  ).select('likeCount');
 
-  res.json({ liked: false, likeCount: Math.max(updated.likeCount, 0) });
+  res.json({
+    liked: false,
+    likeCount: Math.max(updatedPost?.likeCount ?? 0, 0),
+  });
 };
