@@ -26,14 +26,16 @@ const usePostList = ({ q = '', location = '', hashtag = '' } = {}) => {
 
       try {
         const res = await api.get('/posts', { params, signal: controller.signal });
+        if (controller.signal.aborted) return;
         setItems((prev) => (page === 1 ? res.data.items : [...prev, ...res.data.items]));
         setTotal(res.data.total);
         setHasMore(res.data.hasMore);
       } catch (err) {
-        if (err.name === 'CanceledError') return;
+        if (controller.signal.aborted || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
         setError(err.response?.data?.message || err.message);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-      if (!controller.signal.aborted) setLoading(false);
     };
 
     load();

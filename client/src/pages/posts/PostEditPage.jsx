@@ -38,9 +38,11 @@ const PostEditContent = ({ id }) => {
   }
 
   const post = data.post;
-  const isOwner = Boolean(user) && String(user.id) === String(post.author?._id ?? post.author);
+  const authorId = post.author?._id ?? post.author;
+  const userId = user?.id ?? user?._id;
+  const isOwner = Boolean(userId && authorId) && String(userId) === String(authorId);
 
-  if (!isOwner) {
+  if (!isOwner) {   
     return (
       <EmptyState
         title="Bạn không có quyền sửa bài này"

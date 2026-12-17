@@ -115,10 +115,10 @@ const SearchPage = () => {
         <p className="mt-1.5 text-sm text-muted">Tìm nhật ký theo từ khoá, địa điểm hoặc hashtag.</p>
       </header>
 
-      <SearchForm key={paramsKey} initial={filters} onSearch={applyFilters} />
+      <SearchForm key={`form-${paramsKey}`} initial={filters} onSearch={applyFilters} />
 
       {hasCriteria ? (
-        <SearchResults key={paramsKey} filters={filters} />
+        <SearchResults key={`results-${paramsKey}`} filters={filters} />
       ) : (
         <SearchSuggestions onPick={(place) => applyFilters({ q: '', location: place, hashtag: '' })} />
       )}
