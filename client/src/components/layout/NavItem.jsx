@@ -7,13 +7,13 @@ const NavItem = ({ to, icon, label, active = false, badge = null, onClick }) => 
     to={to}
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`group flex items-center gap-3.5 rounded-xl px-3.5 py-[11px] text-[15px] transition active:opacity-50 ${
+    className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition active:opacity-50 ${
       active
         ? 'bg-subtle font-semibold text-ink'
         : 'text-ink-soft hover:bg-subtle/60 hover:text-ink'
     }`}
   >
-    <span className="inline-flex transition-transform duration-200 group-hover:scale-110">{icon}</span>
+    <span className="inline-flex transition-transform duration-200 group-hover:scale-110 [&_svg]:size-5">{icon}</span>
     <span className="flex-1">{label}</span>
     {badge}
   </Link>

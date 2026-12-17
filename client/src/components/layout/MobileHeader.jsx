@@ -54,10 +54,10 @@ const MobileHeader = () => {
           <aside
             id="mobile-menu"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-[264px] max-w-[85vw] animate-ig-slide-left flex-col bg-surface"
+            className="absolute inset-y-0 left-0 flex w-60 max-w-[85vw] animate-ig-slide-left flex-col bg-surface"
           >
-            <div className="flex items-center justify-between px-5 pt-5">
-              <Logo />
+            <div className="flex items-center justify-between px-3 pt-5 pl-6">
+              <Logo size={28} />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
