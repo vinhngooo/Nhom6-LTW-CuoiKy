@@ -3,6 +3,7 @@ import Avatar from '../../components/common/Avatar.jsx';
 import Button from '../../components/common/Button.jsx';
 import TopoPattern from '../../components/common/TopoPattern.jsx';
 import { formatMonthYear } from '../../utils/formatNumber';
+import { assetUrl } from '../../utils/assetUrl';
 import { useToast } from '../../contexts/ToastContext';
 import FollowButton from '../follows/FollowButton.jsx';
 
@@ -45,7 +46,7 @@ const ProfileHeader = ({ profile, isMe, coverImage, onFollowChange }) => {
   return (
     <section className="flex flex-col">
       <div className="relative h-44 overflow-hidden rounded-3xl bg-linear-120 from-tint via-page to-subtle text-ink/[0.09] sm:h-[220px]">
-        {coverImage ? <img src={coverImage} alt="" className="size-full object-cover" /> : <TopoPattern />}
+        {coverImage ? <img src={assetUrl(coverImage)} alt="" className="size-full object-cover" /> : <TopoPattern />}
       </div>
 
       {/* Ảnh đại diện đè lên mép dưới ảnh bìa */}

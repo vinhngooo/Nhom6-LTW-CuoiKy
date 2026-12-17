@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api.js';
+import { assetUrl } from '../../utils/assetUrl';
 
 const TYPE_TEXT = {
   like: 'đã thích bài viết của bạn',
@@ -145,7 +146,7 @@ const NotificationsPage = () => {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-200 text-sm font-semibold text-stone-700 dark:bg-stone-700 dark:text-stone-200">
                   {actor?.avatar ? (
                     <img
-                      src={actor.avatar}
+                      src={assetUrl(actor.avatar)}
                       alt={actorName}
                       className="h-10 w-10 rounded-full object-cover"
                     />
