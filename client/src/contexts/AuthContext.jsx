@@ -10,18 +10,26 @@ export const AuthProvider = ({ children }) => {
   // true trong lúc đang hỏi server "token này của ai?"
   const [loading, setLoading] = useState(true);
 
-  // Mở lại trang: nếu còn token thì lấy lại thông tin user
+   // Mở lại trang: nếu còn token thì lấy lại thông tin user
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) {
       setLoading(false);
       return;
     }
-    api
-      .get('/auth/me')
-      .then((res) => setUser(res.data.user))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
-      .finally(() => setLoading(false));
+
+    const loadMe = async () => {
+      try {
+        const res = await api.get('/auth/me');
+        setUser(res.data.user);
+      } catch {
+        localStorage.removeItem(TOKEN_KEY);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMe();
   }, []);
 
   // Interceptor báo 401 thì đăng xuất
