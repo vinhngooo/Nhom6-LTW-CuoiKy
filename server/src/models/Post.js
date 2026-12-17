@@ -3,13 +3,16 @@ import mongoose from 'mongoose';
 export const MAX_POST_IMAGES = 6;
 export const POST_VISIBILITIES = ['public', 'followers'];
 
-const normalizeHashtags = (tags = []) => [
-  ...new Set(
-    tags
-      .map((t) => String(t).trim().replace(/^#+/, '').toLowerCase())
-      .filter(Boolean),
-  ),
-];
+const normalizeHashtags = (tags = []) => {
+  const list = Array.isArray(tags) ? tags : tags == null ? [] : [tags];
+  return [
+    ...new Set(
+      list
+        .map((t) => String(t).normalize('NFC').trim().replace(/^#+/, '').toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+};
 
 const postSchema = new mongoose.Schema(
   {
