@@ -16,8 +16,123 @@
   --color-desert-100: #fbebdd;
 
 
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
+  /*
+   * Font giống Instagram: Instagram trên web không tải font riêng mà dùng font hệ thống của máy
+   * (San Francisco trên Mac/iPhone, Segoe UI trên Windows, Roboto trên Android). Các font này
+   * đều có đủ dấu tiếng Việt và hiện ngay, không phải chờ tải.
+   * Tiêu đề (font-display) dùng chung bộ font đó cho giống Instagram; chỉ riêng chữ "noma"
+   * trong logo giữ Fraunces (font-brand) để Noma vẫn có nhận diện riêng.
+   */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-brand: 'Fraunces', Georgia, serif;
+
+  /*
+   * Animation theo kiểu Instagram (thời lượng, đường cong lấy theo cảm giác trên instagram.com):
+   *   animate-ig-fade     lớp phủ sau modal hiện dần
+   *   animate-ig-zoom     khung modal thu từ 1.2 lần về đúng cỡ (modal của Instagram)
+   *   animate-ig-pop      menu/popup bật ra từ nhỏ đến to (menu "Xem thêm" của Instagram)
+   *   animate-ig-slide-left   ngăn kéo trượt từ trái vào (khung Tìm kiếm/Thông báo)
+   *   animate-ig-toast    thông báo trượt từ dưới lên
+   *   animate-ig-like     trái tim nảy khi bấm thích (gắn lại key để chạy lại mỗi lần bấm)
+   *   animate-ig-heart-burst  trái tim lớn hiện giữa ảnh khi nhấp đúp rồi biến mất
+   *   animate-ig-spinner  vòng nan xoay từng nấc (Spinner)
+   *   animate-ig-shimmer  khung chờ tải lóe sáng (dùng cho skeleton)
+   */
+  --animate-ig-fade: ig-fade 0.15s ease-out;
+  --animate-ig-zoom: ig-zoom 0.12s ease-out;
+  --animate-ig-pop: ig-pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-ig-slide-left: ig-slide-left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-ig-toast: ig-toast 0.25s ease-out;
+  --animate-ig-like: ig-like 0.45s ease-in-out;
+  --animate-ig-heart-burst: ig-heart-burst 1s ease-in-out forwards;
+  --animate-ig-spinner: ig-spinner 0.8s steps(8) infinite;
+  --animate-ig-shimmer: ig-shimmer 1.4s ease-in-out infinite;
+
+  @keyframes ig-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ig-zoom {
+    from {
+      opacity: 0;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes ig-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  @keyframes ig-slide-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes ig-toast {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes ig-like {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(1.2);
+    }
+    50% {
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes ig-heart-burst {
+    0% {
+      opacity: 0;
+      transform: scale(0);
+    }
+    15% {
+      opacity: 0.95;
+      transform: scale(1.2);
+    }
+    30% {
+      transform: scale(0.95);
+    }
+    45%,
+    80% {
+      opacity: 0.95;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0);
+    }
+  }
+
+  @keyframes ig-spinner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ig-shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
 }
 
 /*
@@ -96,6 +211,17 @@
 
 body {
   @apply bg-page font-sans text-ink antialiased;
+}
+
+/* Người dùng bật "giảm chuyển động" trong hệ điều hành thì tắt các animation trang trí */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /*

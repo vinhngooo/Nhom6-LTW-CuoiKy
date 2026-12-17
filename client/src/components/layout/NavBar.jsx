@@ -50,7 +50,7 @@ const NavBar = ({ onNavigate }) => {
   ];
 
   return (
-    <nav aria-label="Điều hướng chính" className="flex flex-col gap-1.5">
+    <nav aria-label="Điều hướng chính" className="flex flex-col gap-0.5">
       {items.map(({ key, ...item }) => (
         <NavItem key={key} {...item} onClick={onNavigate} />
       ))}

@@ -46,7 +46,7 @@ const Button = ({
       {...props}
       aria-busy={loading || undefined}
       aria-disabled={!isButton && isDisabled ? true : undefined}
-      className={`inline-flex cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 ${
+      className={`inline-flex cursor-pointer items-center justify-center rounded-full transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 ${
         VARIANTS[variant] ?? VARIANTS.primary
       } ${padding} ${textSize} ${fullWidth ? 'w-full' : ''} ${className}`}
     >

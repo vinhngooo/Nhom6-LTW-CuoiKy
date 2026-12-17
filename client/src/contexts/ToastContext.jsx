@@ -71,7 +71,7 @@ export const ToastProvider = ({ children }) => {
           <div
             key={id}
             role={type === 'error' ? 'alert' : 'status'}
-            className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-full bg-feature py-2.5 pr-2 pl-4 text-sm font-medium text-white shadow-pop ring-1 ring-white/10"
+            className="pointer-events-auto flex max-w-md animate-ig-toast items-center gap-2.5 rounded-full bg-feature py-2.5 pr-2 pl-4 text-sm font-medium text-white shadow-pop ring-1 ring-white/10"
           >
             <span className={`size-2 shrink-0 rounded-full ${DOT[type] ?? DOT.info}`} aria-hidden="true" />
             <span>{message}</span>
