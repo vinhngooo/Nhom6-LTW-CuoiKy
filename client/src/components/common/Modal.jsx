@@ -48,7 +48,7 @@ const Modal = ({ open, onClose, title, children, footer, className = '' }) => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
+      className="fixed inset-0 z-50 flex animate-ig-fade items-center justify-center bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -59,7 +59,7 @@ const Modal = ({ open, onClose, title, children, footer, className = '' }) => {
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`flex max-h-[85vh] w-full max-w-md flex-col rounded-[20px] border border-line bg-elevated text-ink shadow-pop outline-none ${className}`}
+        className={`flex max-h-[85vh] w-full max-w-md animate-ig-zoom flex-col rounded-[20px] border border-line bg-elevated text-ink shadow-pop outline-none ${className}`}
       >
         <div className="flex items-center justify-between gap-4 px-5 pt-5 pb-3">
           <h2 id={titleId} className="text-base font-semibold">
@@ -69,7 +69,7 @@ const Modal = ({ open, onClose, title, children, footer, className = '' }) => {
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-ink"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-subtle hover:text-ink active:opacity-50"
           >
             <CloseIcon />
           </button>

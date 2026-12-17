@@ -24,7 +24,7 @@ const ThemeToggle = ({ className = '' }) => {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`}
+      className={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:bg-subtle active:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`}
     >
       {isDark ? <SunIcon /> : <MoonIcon />}
     </button>
