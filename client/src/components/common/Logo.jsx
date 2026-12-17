@@ -15,7 +15,7 @@ export const LogoMark = ({ size = 36, className = '' }) => (
       stroke="currentColor"
       strokeWidth="28"
     />
-    <path d="M154.223 63.0971L140.981 133.244L115.019 122.756L154.223 63.0971Z" fill="#D97B3F" />
+    <path d="M154.223 63.0971L140.981 133.244L115.019 122.756L154.223 63.0971Z" className="fill-primary" />
     <path d="M115.02 122.756L140.981 133.244L101.778 192.903L115.02 122.756Z" fill="currentColor" />
   </svg>
 );
@@ -25,7 +25,7 @@ const Logo = ({ size = 36, className = '' }) => (
   <span className={`inline-flex items-center gap-2 ${className}`}>
     <LogoMark size={size} />
     <span
-      className="font-display font-semibold tracking-[-0.02em] text-ink"
+      className="font-brand font-semibold tracking-[-0.02em] text-ink"
       style={{ fontSize: Math.round(size * 0.78), lineHeight: 1 }}
     >
       noma

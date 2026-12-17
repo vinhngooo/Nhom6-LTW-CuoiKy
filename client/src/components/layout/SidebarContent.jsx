@@ -9,10 +9,10 @@ import AccountMenu from './AccountMenu.jsx';
 // logo, 6 mục điều hướng, nút "Viết nhật ký", khối tài khoản dưới cùng.
 // Dùng chung cho thanh bên trên máy tính và menu trượt trên điện thoại.
 const SidebarContent = ({ onNavigate, showLogo = true }) => (
-  <div className="flex h-full flex-col px-5 pt-7 pb-6">
+  <div className="flex h-full flex-col px-3 pt-6 pb-4">
     {showLogo && (
-      <Link to="/" onClick={onNavigate} aria-label="Noma – về trang khám phá" className="mb-7 self-start">
-        <Logo />
+      <Link to="/" onClick={onNavigate} aria-label="Noma – về trang khám phá" className="mb-6 ml-3 self-start">
+        <Logo size={28} />
       </Link>
     )}
 
@@ -21,16 +21,15 @@ const SidebarContent = ({ onNavigate, showLogo = true }) => (
     <Button
       as={Link}
       to="/posts/new"
-      size="lg"
       fullWidth
-      icon={<PlusIcon size={18} strokeWidth={2.25} />}
+      icon={<PlusIcon size={16} strokeWidth={2.25} />}
       onClick={onNavigate}
-      className="mt-5"
+      className="mt-4"
     >
       Viết nhật ký
     </Button>
 
-    <div className="mt-auto pt-6">
+    <div className="mt-auto pt-4">
       <AccountMenu onNavigate={onNavigate} />
     </div>
   </div>

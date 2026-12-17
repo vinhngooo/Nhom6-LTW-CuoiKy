@@ -17,13 +17,13 @@ const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-page lg:flex-row">
-      <aside className="border-b border-line bg-surface px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:shrink-0 lg:border-r lg:border-b-0 lg:pt-7">
-        <Link to="/" aria-label="Noma – về trang khám phá" className="mb-1 inline-flex">
-          <Logo />
+      <aside className="border-b border-line bg-surface px-3 py-4 lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0 lg:pt-6">
+        <Link to="/" aria-label="Noma – về trang khám phá" className="mb-1 ml-3 inline-flex">
+          <Logo size={28} />
         </Link>
-        <p className="mb-5 text-xs font-medium text-desert-600 lg:mb-7">QUẢN TRỊ</p>
+        <p className="mb-4 ml-3 text-xs font-medium text-tint-ink lg:mb-6">QUẢN TRỊ</p>
 
-        <nav aria-label="Điều hướng quản trị" className="flex gap-1.5 overflow-x-auto lg:flex-col">
+        <nav aria-label="Điều hướng quản trị" className="flex gap-0.5 overflow-x-auto lg:flex-col">
           {adminNav.map(({ to, label, icon, end }) => (
             <NavItem key={to} to={to} label={label} icon={icon} active={isActive(to, end)} />
           ))}
@@ -31,7 +31,7 @@ const AdminLayout = () => {
 
         <Link
           to="/"
-          className="mt-5 hidden items-center gap-2 text-sm font-medium text-muted hover:text-ink lg:inline-flex"
+          className="mt-4 ml-3 hidden items-center gap-2 text-sm font-medium text-muted hover:text-ink lg:inline-flex"
         >
           <BackIcon size={18} />
           Về Noma

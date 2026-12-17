@@ -1,13 +1,13 @@
 import Spinner from './Spinner.jsx';
 
 // Kiểu nút lấy theo Figma:
-//   primary – nền cam sa mạc (nút "Viết nhật ký")
+//   primary – nền màu nhấn: xanh biển khi sáng, cam khi tối (nút "Viết nhật ký")
 //   outline – viền xanh thẳm (nút "Theo dõi", "Chỉnh sửa hồ sơ")
-//   text    – chữ cam, không nền (liên kết "Đọc nhật ký →")
+//   text    – chữ màu nhấn, không nền (liên kết "Đọc nhật ký →")
 const VARIANTS = {
-  primary: 'bg-desert-500 text-white hover:bg-desert-600',
-  outline: 'border border-ink text-ink hover:bg-navy-100 dark:hover:bg-navy-700',
-  text: 'text-desert-600 hover:underline',
+  primary: 'bg-primary text-white hover:bg-primary-hover',
+  outline: 'border border-ink text-ink hover:bg-subtle',
+  text: 'text-tint-ink hover:underline',
 };
 
 // sm: "Theo dõi" · md: "Chỉnh sửa hồ sơ" · lg: "Viết nhật ký"
@@ -46,7 +46,7 @@ const Button = ({
       {...props}
       aria-busy={loading || undefined}
       aria-disabled={!isButton && isDisabled ? true : undefined}
-      className={`inline-flex cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desert-500 disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 ${
+      className={`inline-flex cursor-pointer items-center justify-center rounded-full transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 ${
         VARIANTS[variant] ?? VARIANTS.primary
       } ${padding} ${textSize} ${fullWidth ? 'w-full' : ''} ${className}`}
     >

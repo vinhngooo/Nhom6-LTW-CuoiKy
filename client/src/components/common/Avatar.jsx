@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { assetUrl } from '../../utils/assetUrl';
 
 // Lấy chữ cái đầu của từ đầu và từ cuối: "Vinh Ngô" -> "VN", "Lan" -> "L"
 const getInitials = (name = '') => {
@@ -9,8 +10,8 @@ const getInitials = (name = '') => {
   return `${first}${last}`.toUpperCase();
 };
 
-// Hai cặp màu dùng cho ảnh đại diện trong Figma: xanh sương / cát
-const TONES = ['bg-navy-100 text-navy-700', 'bg-desert-100 text-desert-600'];
+// Hai cặp màu cho ảnh đại diện: nền nhạt / nền màu nhấn nhạt (đổi theo giao diện sáng/tối)
+const TONES = ['bg-subtle text-ink-soft', 'bg-tint text-tint-ink'];
 
 // Cùng một tên thì luôn ra cùng một màu
 const pickTone = (name = '') => {
@@ -31,7 +32,7 @@ const Avatar = ({ name = '', src, size = 40, className = '' }) => {
   if (showImage) {
     return (
       <img
-        src={src}
+        src={assetUrl(src)}
         alt={name}
         style={style}
         onError={() => setFailedSrc(src)}

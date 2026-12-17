@@ -14,7 +14,7 @@ const TextField = ({ label, error, multiline = false, rows = 4, id, className = 
   // Ô một dòng bo tròn hẳn như ô tìm kiếm trong Figma, ô nhiều dòng bo 18px như các thẻ
   const fieldClass = `w-full border bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-0 disabled:opacity-60 ${
     multiline ? 'resize-y rounded-[18px]' : 'rounded-full'
-  } ${error ? 'border-red-600 focus:outline-red-600' : 'border-line focus:outline-desert-500'}`;
+  } ${error ? 'border-danger focus:outline-danger' : 'border-line focus:outline-primary'}`;
 
   const fieldProps = {
     id: fieldId,
@@ -33,7 +33,7 @@ const TextField = ({ label, error, multiline = false, rows = 4, id, className = 
       )}
       {multiline ? <textarea rows={rows} {...fieldProps} /> : <input {...fieldProps} />}
       {error && (
-        <p id={errorId} className="text-xs font-medium text-red-600">
+        <p id={errorId} className="text-xs font-medium text-danger">
           {error}
         </p>
       )}

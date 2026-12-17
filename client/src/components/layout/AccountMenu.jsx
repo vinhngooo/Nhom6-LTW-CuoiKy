@@ -8,7 +8,7 @@ import ThemeToggle from '../common/ThemeToggle.jsx';
 import { LogOutIcon, MoreIcon, UserIcon } from '../common/icons.jsx';
 
 const menuItemClass =
-  'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink hover:bg-navy-100 dark:hover:bg-navy-900';
+  'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-subtle active:opacity-50';
 
 const MoonIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -66,7 +66,7 @@ const AccountMenu = ({ onNavigate }) => {
         <div
           role="menu"
           aria-label="Tài khoản"
-          className="absolute inset-x-0 bottom-full mb-2 rounded-[18px] border border-line bg-surface p-1.5 shadow-lg"
+          className="absolute inset-x-0 bottom-full mb-2 origin-bottom-left animate-ig-pop rounded-[18px] border border-line bg-elevated p-1.5 shadow-pop"
         >
           <Link
             role="menuitem"
@@ -97,14 +97,14 @@ const AccountMenu = ({ onNavigate }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Mở menu tài khoản"
-        className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-navy-100/60 dark:hover:bg-navy-900"
+        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-subtle/60 active:opacity-50"
       >
-        <Avatar name={user.name} src={user.avatar} size={40} />
+        <Avatar name={user.name} src={user.avatar} size={32} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-ink">{user.name}</span>
           <span className="block truncate text-xs font-medium text-muted">{user.email}</span>
         </span>
-        <MoreIcon size={20} className="text-muted" />
+        <MoreIcon size={18} className="text-muted" />
       </button>
     </div>
   );

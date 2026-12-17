@@ -1,33 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import useLocalStorage from '../hooks/useLocalStorage';
 
 // TV1 – giao diện sáng/tối. Lựa chọn được nhớ trong localStorage.
-// Chưa chọn lần nào thì đi theo cài đặt của hệ điều hành.
+// Mặc định là giao diện sáng như Figma; chỉ chuyển tối khi người dùng tự chọn.
 
 export const THEME_STORAGE_KEY = 'noma-theme';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
 const THEMES = ['light', 'dark'];
-
-const getSystemTheme = () => (window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light');
 
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  // null = người dùng chưa tự chọn
-  const [storedTheme, setStoredTheme, resetStoredTheme] = useLocalStorage(THEME_STORAGE_KEY, null);
-  const [systemTheme, setSystemTheme] = useState(getSystemTheme);
+  const [storedTheme, setStoredTheme] = useLocalStorage(THEME_STORAGE_KEY, 'light');
 
-  // Theo dõi khi người dùng đổi chế độ sáng/tối của máy
-  useEffect(() => {
-    const media = window.matchMedia(DARK_QUERY);
-    const handleChange = (event) => setSystemTheme(event.matches ? 'dark' : 'light');
-    media.addEventListener('change', handleChange);
-    return () => media.removeEventListener('change', handleChange);
-  }, []);
-
-  // Giá trị lưu bị sửa tay thành thứ lạ thì coi như chưa chọn
-  const preference = THEMES.includes(storedTheme) ? storedTheme : null;
-  const theme = preference ?? systemTheme;
+  // Giá trị lưu bị sửa tay thành thứ lạ thì quay về sáng
+  const theme = THEMES.includes(storedTheme) ? storedTheme : 'light';
 
   // Gắn class "dark" lên <html> để Tailwind dùng biến thể dark:
   useEffect(() => {
@@ -50,14 +36,12 @@ export const ThemeProvider = ({ children }) => {
 
   const value = useMemo(
     () => ({
-      theme, // 'light' | 'dark' – giao diện đang hiển thị
+      theme, // 'light' | 'dark'
       isDark: theme === 'dark',
-      isSystem: preference === null, // true khi đang đi theo hệ điều hành
       setTheme,
       toggleTheme,
-      followSystemTheme: resetStoredTheme, // bỏ lựa chọn, quay về theo hệ điều hành
     }),
-    [theme, preference, setTheme, toggleTheme, resetStoredTheme],
+    [theme, setTheme, toggleTheme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
