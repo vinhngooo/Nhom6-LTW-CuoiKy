@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import useCurrentUser from '../../hooks/useCurrentUser.js';
-import { formatTimeAgo, getDisplayName, getInitial } from '../../utils/format.js';
+import { formatTimeAgo } from '../../utils/formatTime.js';
+import Avatar from '../../components/common/Avatar.jsx';
 import CommentForm from './CommentForm.jsx';
 import { deleteComment } from './feedSlice.js';
 
@@ -13,6 +14,8 @@ const CommentItem = ({ comment, postId, replies = [], isReply = false }) => {
   const [replying, setReplying] = useState(false);
 
   const authorId = String(comment.author?._id ?? comment.author);
+  const authorName = comment.author?.name || 'Người dùng';
+  const authorAvatar = comment.author?.avatar || '';
   const canDelete = isLoggedIn && (authorId === userId || isAdmin);
 
   const handleDelete = () => {
@@ -22,30 +25,25 @@ const CommentItem = ({ comment, postId, replies = [], isReply = false }) => {
 
   return (
     <li className="flex gap-2.5">
-      <div
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700"
-        aria-hidden="true"
-      >
-        {getInitial(comment.author)}
-      </div>
+      <Avatar name={authorName} src={authorAvatar} size={32} />
 
       <div className="min-w-0 flex-1">
-        <div className="rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800">
-          <Link to={`/users/${authorId}`} className="text-sm font-semibold hover:underline">
-            {getDisplayName(comment.author)}
+        <div className="rounded-[18px] bg-subtle px-3 py-2">
+          <Link to={`/users/${authorId}`} className="text-sm font-semibold text-ink hover:underline">
+            {authorName}
           </Link>
-          <p className="text-sm break-words whitespace-pre-wrap">{comment.content}</p>
+          <p className="text-sm break-words whitespace-pre-wrap text-ink">{comment.content}</p>
         </div>
 
-        <div className="mt-1 flex items-center gap-3 px-1 text-xs text-slate-500">
+        <div className="mt-1 flex items-center gap-3 px-1 text-xs text-muted">
           <time dateTime={comment.createdAt}>{formatTimeAgo(comment.createdAt)}</time>
           {!isReply && isLoggedIn && (
-            <button type="button" onClick={() => setReplying((value) => !value)} className="font-medium hover:text-brand-600">
+            <button type="button" onClick={() => setReplying((value) => !value)} className="font-medium hover:text-tint-ink">
               Trả lời
             </button>
           )}
           {canDelete && (
-            <button type="button" onClick={handleDelete} className="font-medium hover:text-rose-600">
+            <button type="button" onClick={handleDelete} className="font-medium hover:text-danger">
               Xóa
             </button>
           )}
@@ -56,7 +54,7 @@ const CommentItem = ({ comment, postId, replies = [], isReply = false }) => {
             <CommentForm
               postId={postId}
               parentComment={comment._id}
-              placeholder={`Trả lời ${getDisplayName(comment.author)}...`}
+              placeholder={`Trả lời ${authorName}...`}
               autoFocus
               onDone={() => setReplying(false)}
             />

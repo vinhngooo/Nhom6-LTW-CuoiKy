@@ -17,7 +17,7 @@ const ReplyList = ({ comments, postId }) => {
     return { roots: rootList, repliesByParent: grouped };
   }, [comments]);
 
-  if (roots.length === 0) return <p className="text-sm text-slate-500">Chưa có bình luận nào. Hãy là người đầu tiên!</p>;
+  if (roots.length === 0) return <p className="text-sm text-muted">Chưa có bình luận nào. Hãy là người đầu tiên!</p>;
 
   return (
     <ul className="flex flex-col gap-3">
