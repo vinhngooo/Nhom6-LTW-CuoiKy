@@ -1,32 +1,28 @@
 import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatTimeAgo, getDisplayName, getImageUrl, getInitial } from '../../utils/format.js';
+import { formatTimeAgo } from '../../utils/formatTime.js';
+import Avatar from '../../components/common/Avatar.jsx';
 import CommentSection from './CommentSection.jsx';
 import LikeButton from './LikeButton.jsx';
 
 // Thẻ bài viết trên bảng tin.
-// Đọc các field của model Post (TV3): title, content, images[], location, createdAt.
-// Nếu TV3 đặt tên khác (vd. `description`), chỉ cần sửa trong file này.
 const PostCard = ({ post }) => {
   const [showComments, setShowComments] = useState(false);
   const authorId = post.author?._id ?? post.author;
-  const cover = getImageUrl(post.images?.[0]);
+  const authorName = post.author?.name || 'Người dùng';
+  const authorAvatar = post.author?.avatar || '';
+  const cover = post.images?.[0];
   const body = post.content ?? post.description;
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+    <article className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface p-4">
       <header className="flex items-center gap-3">
-        <div
-          className="flex size-10 items-center justify-center rounded-full bg-brand-50 font-semibold text-brand-700"
-          aria-hidden="true"
-        >
-          {getInitial(post.author)}
-        </div>
+        <Avatar name={authorName} src={authorAvatar} size={40} />
         <div className="min-w-0">
-          <Link to={`/users/${authorId}`} className="font-semibold hover:underline">
-            {getDisplayName(post.author)}
+          <Link to={`/users/${authorId}`} className="font-semibold text-ink hover:underline">
+            {authorName}
           </Link>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             <time dateTime={post.createdAt}>{formatTimeAgo(post.createdAt)}</time>
             {post.location && ` · ${typeof post.location === 'string' ? post.location : (post.location.name ?? '')}`}
           </p>
@@ -35,18 +31,23 @@ const PostCard = ({ post }) => {
 
       <div>
         {post.title && (
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold text-ink">
             <Link to={`/posts/${post._id}`} className="hover:underline">
               {post.title}
             </Link>
           </h2>
         )}
-        {body && <p className="mt-1 line-clamp-4 break-words whitespace-pre-wrap text-slate-700 dark:text-slate-300">{body}</p>}
+        {body && <p className="mt-1 line-clamp-4 break-words whitespace-pre-wrap text-ink-soft">{body}</p>}
       </div>
 
       {cover && (
         <Link to={`/posts/${post._id}`}>
-          <img src={cover} alt={post.title ?? 'Ảnh bài viết'} loading="lazy" className="max-h-96 w-full rounded-lg object-cover" />
+          <img
+            src={cover}
+            alt={post.title ?? 'Ảnh bài viết'}
+            loading="lazy"
+            className="max-h-96 w-full rounded-lg object-cover"
+          />
         </Link>
       )}
 
@@ -56,7 +57,7 @@ const PostCard = ({ post }) => {
           type="button"
           onClick={() => setShowComments((value) => !value)}
           aria-expanded={showComments}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-subtle"
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path
@@ -67,7 +68,7 @@ const PostCard = ({ post }) => {
           </svg>
           <span>{post.commentCount}</span>
         </button>
-        <Link to={`/posts/${post._id}`} className="ml-auto text-sm font-medium text-brand-600 hover:underline">
+        <Link to={`/posts/${post._id}`} className="ml-auto text-sm font-medium text-tint-ink hover:underline">
           Xem chi tiết
         </Link>
       </footer>

@@ -1,44 +1,52 @@
-import { memo, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectLikeOf, toggleLike } from './feedSlice.js';
+import { useToast } from '../../contexts/ToastContext';
 import useCurrentUser from '../../hooks/useCurrentUser.js';
-import { toggleLike } from './feedSlice.js';
 
-// Nút thích: giao diện đổi NGAY khi bấm (optimistic update trong feedSlice), lỗi thì tự hoàn tác.
-const LikeButton = ({ postId, liked, count }) => {
+const LikeButton = ({ postId, liked = false, count = 0 }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const toast = useToast();
   const { isLoggedIn } = useCurrentUser();
+  const override = useSelector(selectLikeOf(postId));
 
-  // useCallback giữ hàm xử lý ổn định giữa các lần render để React.memo không render lại thừa
-  const handleClick = useCallback(() => {
+  const isLiked = override?.liked ?? liked;
+  const likeCount = override?.likeCount ?? count ?? 0;
+
+  const handleClick = async () => {
     if (!isLoggedIn) {
-      navigate('/login');
+      toast.info('Vui lòng đăng nhập để thích bài viết');
       return;
     }
-    dispatch(toggleLike({ postId, liked }));
-  }, [dispatch, navigate, isLoggedIn, postId, liked]);
+    const result = await dispatch(toggleLike({ postId, liked: isLiked, likeCount }));
+    if (toggleLike.rejected.match(result)) {
+      toast.error(result.payload?.message || 'Thao tác thất bại');
+    }
+  };
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      aria-pressed={liked}
-      aria-label={liked ? 'Bỏ thích' : 'Thích'}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-slate-100 dark:hover:bg-slate-700 ${
-        liked ? 'text-rose-600' : 'text-slate-600 dark:text-slate-300'
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-subtle ${
+        isLiked ? 'text-danger' : 'text-ink-soft'
       }`}
     >
-      <svg viewBox="0 0 24 24" className="size-5" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill={isLiked ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733C11.285 4.876 9.623 3.75 7.688 3.75 5.099 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+          d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
         />
       </svg>
-      <span>{count}</span>
+      <span>{likeCount}</span>
     </button>
   );
 };
 
-export default memo(LikeButton);
+export default LikeButton;
