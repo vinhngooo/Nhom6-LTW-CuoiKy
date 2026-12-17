@@ -1,13 +1,14 @@
 import { Router } from 'express';
-import { authenticate } from '../services/teammates.js';
+import { authenticate } from '../middlewares/auth.js';
+import optionalAuth from '../middlewares/optionalAuth.js';
+import canViewPost from '../middlewares/canViewPost.js';
+import validate from '../middlewares/validate.js';
+import { commentRules } from '../validators/comment.validator.js';
 import { listComments, createComment } from '../controllers/comment.controller.js';
-import { commentRules, validate } from '../validators/comment.validator.js';
 
-// TV4 – Bình luận của một bài
-// GET /api/posts/:postId/comments | POST /api/posts/:postId/comments (body: { content, parentComment? })
 const router = Router({ mergeParams: true });
 
-router.get('/', listComments);
-router.post('/', authenticate, commentRules, validate, createComment);
+router.get('/', optionalAuth, canViewPost, listComments);
+router.post('/', authenticate, canViewPost, commentRules, validate, createComment);
 
 export default router;
