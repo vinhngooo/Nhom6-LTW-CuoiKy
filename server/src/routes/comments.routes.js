@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../services/teammates.js';
+import { authenticate } from '../middlewares/auth.js';
 import { deleteComment } from '../controllers/comment.controller.js';
 
 // TV4 – Bình luận

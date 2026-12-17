@@ -76,7 +76,7 @@ export const createComment = async (req, res) => {
     await notifySafe({
       recipient: parent.author,
       actor: req.user._id,
-      type: 'reply',
+      type: 'comment',
       post: post._id,
     });
   }

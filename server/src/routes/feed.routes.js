@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../services/teammates.js';
+import { authenticate } from '../middlewares/auth.js';
 import { getFeed } from '../controllers/feed.controller.js';
 
 // TV4 – Bảng tin
