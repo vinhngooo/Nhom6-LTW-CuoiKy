@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import TopoPattern from '../../components/common/TopoPattern.jsx';
 import { formatCount, formatMonthYear } from '../../utils/formatNumber';
+import { assetUrl } from '../../utils/assetUrl';
 
 const PinIcon = ({ size = 13 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -32,7 +33,7 @@ const PostTile = ({ post }) => {
       {cover ? (
         <>
           <img
-            src={cover}
+            src={assetUrl(cover)}
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"

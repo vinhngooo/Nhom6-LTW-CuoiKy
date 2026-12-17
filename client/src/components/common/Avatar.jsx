@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { assetUrl } from '../../utils/assetUrl';
 
 // Lấy chữ cái đầu của từ đầu và từ cuối: "Vinh Ngô" -> "VN", "Lan" -> "L"
 const getInitials = (name = '') => {
@@ -31,7 +32,7 @@ const Avatar = ({ name = '', src, size = 40, className = '' }) => {
   if (showImage) {
     return (
       <img
-        src={src}
+        src={assetUrl(src)}
         alt={name}
         style={style}
         onError={() => setFailedSrc(src)}
