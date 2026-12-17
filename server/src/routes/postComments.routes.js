@@ -1,10 +1,14 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { authenticate } from '../middlewares/auth.js';
+import optionalAuth from '../middlewares/optionalAuth.js';
+import canViewPost from '../middlewares/canViewPost.js';
+import validate from '../middlewares/validate.js';
+import { commentRules } from '../validators/comment.validator.js';
+import { listComments, createComment } from '../controllers/comment.controller.js';
 
-// TV4 – Bình luận của một bài
-// GET /api/posts/:postId/comments | POST /api/posts/:postId/comments (body: { content, parentComment? })
 const router = Router({ mergeParams: true });
 
-router.use(notImplemented('TV4'));
+router.get('/', optionalAuth, canViewPost, listComments);
+router.post('/', authenticate, canViewPost, commentRules, validate, createComment);
 
 export default router;
