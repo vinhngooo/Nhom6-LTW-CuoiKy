@@ -1,5 +1,6 @@
 import Button from '../../components/common/Button.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
+import useInfiniteScroll from '../../hooks/useInfiniteScroll.js';
 import PostTile from '../profile/PostTile.jsx';
 
 const ErrorBlock = ({ message, onRetry }) => (
@@ -15,6 +16,11 @@ const ErrorBlock = ({ message, onRetry }) => (
 
 const PostGrid = ({ list, empty }) => {
   const { items, hasMore, loading, error, loadMore, retry } = list;
+  const sentinelRef = useInfiniteScroll({
+    onLoadMore: loadMore,
+    hasMore: hasMore && !error,
+    loading,
+  });
 
   if (loading && items.length === 0) {
     return (
@@ -39,9 +45,7 @@ const PostGrid = ({ list, empty }) => {
       {loading && <Spinner size="lg" className="text-primary" />}
       {!loading && error && <ErrorBlock message={error} onRetry={retry} />}
       {!loading && !error && hasMore && (
-        <Button variant="outline" onClick={loadMore}>
-          Xem thêm
-        </Button>
+        <div ref={sentinelRef} className="h-px w-full" aria-hidden="true" />
       )}
     </div>
   );
