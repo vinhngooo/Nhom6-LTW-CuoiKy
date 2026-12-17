@@ -3,11 +3,11 @@ import SidebarContent from '../components/layout/SidebarContent.jsx';
 import MobileHeader from '../components/layout/MobileHeader.jsx';
 import Footer from '../components/layout/Footer.jsx';
 
-// TV1 – layout chính theo Figma: thanh bên trái 264px cố định + vùng nội dung.
+// TV1 – layout chính: thanh bên trái 240px cố định (gọn như thanh bên Instagram) + vùng nội dung.
 // Màn hẹp (< 1024px): ẩn thanh bên, thay bằng header có nút hamburger.
 const MainLayout = () => (
   <div className="flex min-h-screen bg-page">
-    <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 border-r border-line bg-surface lg:block">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line bg-surface lg:block">
       <SidebarContent />
     </aside>
 

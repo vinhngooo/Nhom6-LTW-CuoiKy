@@ -49,6 +49,38 @@ npm run dev               # http://localhost:5173
 
 Nạp dữ liệu mẫu: `cd server && npm run seed`
 
+## Deploy (TV5)
+
+Client lên **Vercel**, server lên **Render**, database dùng **MongoDB Atlas**.
+
+**MongoDB Atlas**: Network Access → thêm `0.0.0.0/0` (Render không có IP cố định).
+
+**Render** (Web Service)
+
+| Mục | Giá trị |
+| --- | --- |
+| Root Directory | `server` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Environment | `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, `NODE_ENV=production`, `CLIENT_URL=https://<app>.vercel.app` |
+
+Không cần đặt `PORT`, Render tự cấp. `CLIENT_URL` ghi đúng domain Vercel, không có `/` ở cuối (nhiều domain thì cách nhau dấu phẩy).
+Kiểm tra: mở `https://<api>.onrender.com/api/health`.
+
+**Vercel**
+
+| Mục | Giá trị |
+| --- | --- |
+| Root Directory | `client` |
+| Framework Preset | Vite (build `npm run build`, output `dist`) |
+| Environment | `VITE_API_URL=https://<api>.onrender.com/api` |
+
+`VITE_API_URL` được gắn vào lúc build: đổi giá trị thì phải **Redeploy**.
+`client/vercel.json` chuyển mọi đường dẫn về `index.html`, để F5 ở `/profile/...` không bị 404.
+Ảnh upload được ghép domain server qua `assetUrl()` (`client/src/utils/assetUrl.js`), ai hiển thị ảnh từ server thì dùng hàm này.
+
+Lưu ý: ổ đĩa Render bản miễn phí bị xoá mỗi lần deploy lại, ảnh đã upload sẽ mất. Dữ liệu trong MongoDB vẫn còn.
+
 ## Tài khoản demo
 
 | Vai trò | Email | Mật khẩu |

@@ -25,7 +25,7 @@ const Logo = ({ size = 36, className = '' }) => (
   <span className={`inline-flex items-center gap-2 ${className}`}>
     <LogoMark size={size} />
     <span
-      className="font-display font-semibold tracking-[-0.02em] text-ink"
+      className="font-brand font-semibold tracking-[-0.02em] text-ink"
       style={{ fontSize: Math.round(size * 0.78), lineHeight: 1 }}
     >
       noma

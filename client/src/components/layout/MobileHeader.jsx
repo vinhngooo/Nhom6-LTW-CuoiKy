@@ -50,14 +50,14 @@ const MobileHeader = () => {
 
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-0 animate-ig-fade bg-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
           <aside
             id="mobile-menu"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-[264px] max-w-[85vw] flex-col bg-surface"
+            className="absolute inset-y-0 left-0 flex w-60 max-w-[85vw] animate-ig-slide-left flex-col bg-surface"
           >
-            <div className="flex items-center justify-between px-5 pt-5">
-              <Logo />
+            <div className="flex items-center justify-between px-3 pt-5 pl-6">
+              <Logo size={28} />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
