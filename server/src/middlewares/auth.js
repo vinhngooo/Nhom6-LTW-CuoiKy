@@ -18,7 +18,7 @@ export const authenticate = async (req, res, next) => {
     // Tra DB để biết tài khoản còn tồn tại và có bị khóa sau khi token được cấp không
     const user = await User.findById(payload.id);
     if (!user) throw new AppError('Tài khoản không tồn tại', 401);
-    if (user.status === 'locked') throw new AppError('Tài khoản đã bị khóa', 403);
+    if (user.status === 'locked') throw new AppError('Tài khoản đã bị khóa', 401);
 
     req.user = user;
     next();
