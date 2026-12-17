@@ -40,7 +40,7 @@ export const toggleLike = createAsyncThunk(
   },
   {
     // Đang chờ server trả lời cho bài này thì bỏ qua cú bấm tiếp theo
-    condition: ({ postId }, { getState }) => !getState().feed.items.find((item) => item._id === postId)?.likePending,
+    condition: ({ postId }, { getState }) => !getState().feed.likes[postId]?.pending,
   },
 );
 
@@ -80,6 +80,7 @@ export const deleteComment = createAsyncThunk('feed/deleteComment', async ({ pos
 // ───────────────────────── Slice ─────────────────────────
 
 const initialState = {
+  likes: {}, // { [postId]: { liked, likeCount, pending } } — nguồn sự thật cho mọi nút thích
   items: [],
   page: 0,
   hasMore: true,
@@ -105,6 +106,7 @@ const feedSlice = createSlice({
     clearActionError: (state) => {
       state.actionError = null;
     },
+    resetFeed: () => initialState,
   },
   extraReducers: (builder) => {
     builder
@@ -132,33 +134,51 @@ const feedSlice = createSlice({
 
       // Thích
       .addCase(toggleLike.pending, (state, action) => {
-        const { postId, liked } = action.meta.arg;
+        const { postId, liked, likeCount } = action.meta.arg;
+        const baseCount = likeCount ?? findPost(state, postId)?.likeCount ?? 0;
+        const next = {
+          liked: !liked,
+          likeCount: Math.max(baseCount + (liked ? -1 : 1), 0),
+          pending: true,
+        };
+        state.likes[postId] = next;
         const post = findPost(state, postId);
-        if (!post) return;
-        post.likePending = true;
-        post.likedByMe = !liked;
-        post.likeCount = Math.max((post.likeCount ?? 0) + (liked ? -1 : 1), 0);
+        if (post) {
+          post.likePending = true;
+          post.likedByMe = next.liked;
+          post.likeCount = next.likeCount;
+        }
         state.actionError = null;
       })
       .addCase(toggleLike.fulfilled, (state, action) => {
-        const post = findPost(state, action.payload.postId);
-        if (!post) return;
-        post.likePending = false;
-        post.likedByMe = action.payload.liked;
-        post.likeCount = action.payload.likeCount; // đồng bộ lại số đếm thật từ server
+        const { postId, liked, likeCount } = action.payload;
+        state.likes[postId] = { liked, likeCount, pending: false };
+        const post = findPost(state, postId);
+        if (post) {
+          post.likePending = false;
+          post.likedByMe = liked;
+          post.likeCount = likeCount; // đồng bộ lại số đếm thật từ server
+        }
       })
       .addCase(toggleLike.rejected, (state, action) => {
         if (action.meta.condition) return; // bị `condition` bỏ qua, chưa gửi request, không có gì để hoàn tác
-        const { postId, liked } = action.meta.arg;
+        const { postId, liked, likeCount } = action.meta.arg;
         const post = findPost(state, postId);
-        if (!post) return;
         const status = action.payload?.status;
         // 409 khi thích = server đã có like; 404 khi bỏ thích = server chưa có like → trạng thái thật khớp với cú bấm
         const serverAlreadyThere = (!liked && status === 409) || (liked && status === 404);
-        post.likePending = false;
-        post.likedByMe = serverAlreadyThere ? !liked : liked;
-        post.likeCount = Math.max((post.likeCount ?? 0) + (liked ? 1 : -1), 0); // hoàn tác số đếm
-        if (!serverAlreadyThere) state.actionError = action.payload?.message ?? 'Không thể cập nhật lượt thích';
+        const revertedLiked = serverAlreadyThere ? !liked : liked;
+        const revertedCount = Math.max(likeCount ?? post?.likeCount ?? 0, 0);
+
+        state.likes[postId] = { liked: revertedLiked, likeCount: revertedCount, pending: false };
+        if (post) {
+          post.likePending = false;
+          post.likedByMe = revertedLiked;
+          post.likeCount = revertedCount;
+        }
+        if (!serverAlreadyThere) {
+          state.actionError = action.payload?.message ?? 'Không thể cập nhật lượt thích';
+        }
       })
 
       // Bình luận
@@ -199,11 +219,12 @@ const feedSlice = createSlice({
   },
 });
 
-export const { clearActionError } = feedSlice.actions;
+export const { clearActionError, resetFeed } = feedSlice.actions;
 
 // Selector
 const EMPTY_COMMENTS = { items: [], status: 'idle', error: null };
 export const selectFeed = (state) => state.feed;
+export const selectLikeOf = (postId) => (state) => state.feed.likes[postId];
 export const selectCommentsOf = (postId) => (state) => state.feed.commentsByPost[postId] ?? EMPTY_COMMENTS;
 
 export default feedSlice.reducer;
