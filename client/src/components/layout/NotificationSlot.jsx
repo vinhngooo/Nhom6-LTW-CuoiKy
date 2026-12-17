@@ -1,43 +1,36 @@
-import { useEffect, useState, useCallback } from 'react';
-import api, { TOKEN_KEY } from '../../services/api.js';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import api from '../../services/api.js';
 
 const NotificationSlot = () => {
+  const { user } = useAuth();
   const [count, setCount] = useState(0);
-
-  const fetchUnreadCount = useCallback(async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
-      setCount(0);
-      return;
-    }
-
-    try {
-      const res = await api.get('/notifications/unread-count');
-      const unread = res.data?.data?.count ?? res.data?.count ?? 0;
-      setCount(unread);
-    } catch {
-      // Bỏ qua lỗi mạng/401 để không làm gián đoạn sidebar
-    }
-  }, []);
+  const userId = user?.id;
 
   useEffect(() => {
-    fetchUnreadCount();
-
-    // Cập nhật lại mỗi 30 giây và ngay khi trang Thông báo đánh dấu đã đọc
-    const interval = setInterval(fetchUnreadCount, 30000);
-    window.addEventListener('notifications:updated', fetchUnreadCount);
-    window.addEventListener('auth:unauthorized', () => setCount(0));
-
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener('notifications:updated', fetchUnreadCount);
+    if (!userId) return undefined;
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await api.get('/notifications/unread-count');
+        if (active) setCount(res.data.count);
+      } catch {
+        // lỗi mạng thì giữ số cũ, không làm phiền người dùng
+      }
     };
-  }, [fetchUnreadCount]);
+    load();
+    const timer = setInterval(load, 30000);
+    window.addEventListener('notifications:updated', load);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener('notifications:updated', load);
+    };
+  }, [userId]);
 
-  if (!count) return null;
-
+  if (!userId || !count) return null;
   return (
-    <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-xs font-semibold text-white">
+    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-white">
       {count > 99 ? '99+' : count}
     </span>
   );
