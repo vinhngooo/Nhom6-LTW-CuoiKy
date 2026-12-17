@@ -18,6 +18,8 @@ import AdminReportsPage from './pages/admin/AdminReportsPage.jsx';
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx';
 import AdminStatsPage from './pages/admin/AdminStatsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import ProtectedRoute from './components/common/ProtectedRoute.jsx'; //tv2
+import AdminRoute from './components/common/AdminRoute.jsx'; //tv2
 
 // Cây route đã thống nhất. TV2 bọc các route cần đăng nhập bằng <ProtectedRoute>
 // và nhánh /admin bằng <AdminRoute> (dùng <Navigate /> để chuyển hướng).
@@ -29,12 +31,13 @@ const App = () => (
       <Route path="posts/:id" element={<PostDetailPage />} />
       <Route path="users/:id" element={<ProfilePage />} />
 
-      {/* Cần đăng nhập */}
-      <Route path="feed" element={<FeedPage />} />
-      <Route path="posts/new" element={<PostCreatePage />} />
-      <Route path="posts/:id/edit" element={<PostEditPage />} />
-      <Route path="settings/profile" element={<EditProfilePage />} />
-      <Route path="notifications" element={<NotificationsPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="feed" element={<FeedPage />} />
+        <Route path="posts/new" element={<PostCreatePage />} />
+        <Route path="posts/:id/edit" element={<PostEditPage />} />
+        <Route path="settings/profile" element={<EditProfilePage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+      </Route>
     </Route>
 
     <Route element={<AuthLayout />}>
@@ -43,10 +46,12 @@ const App = () => (
     </Route>
 
     {/* Chỉ admin */}
-    <Route path="admin" element={<AdminLayout />}>
-      <Route index element={<AdminReportsPage />} />
-      <Route path="users" element={<AdminUsersPage />} />
-      <Route path="stats" element={<AdminStatsPage />} />
+    <Route element={<AdminRoute />}>
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<AdminReportsPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="stats" element={<AdminStatsPage />} />
+      </Route>
     </Route>
 
     <Route path="*" element={<NotFoundPage />} />

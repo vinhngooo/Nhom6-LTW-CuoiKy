@@ -1,0 +1,102 @@
+import mongoose from 'mongoose';
+import Follow from '../models/Follow.js';
+import User from '../models/User.js';
+import AppError from '../utils/AppError.js';
+
+export const followUser = async (req, res, next) => {
+  try {
+    const { userId } = req.body;
+
+    if (!mongoose.isValidObjectId(userId)) {
+      throw new AppError('userId không hợp lệ', 400);
+    }
+    if (String(userId) === String(req.user._id)) {
+      throw new AppError('Không thể tự theo dõi chính mình', 400);
+    }
+
+    const target = await User.findById(userId);
+    if (!target) throw new AppError('Không tìm thấy người dùng', 404);
+
+    // Theo dõi trùng: unique index ném lỗi 11000, errorHandler đổi thành 409
+    const follow = await Follow.create({ follower: req.user._id, following: userId });
+
+    // TODO: gọi createNotification của TV5 (type 'follow') khi hàm đó có trong repo
+
+    res.status(201).json({ follow });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const unfollowUser = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    if (!mongoose.isValidObjectId(userId)) {
+      throw new AppError('userId không hợp lệ', 400);
+    }
+
+    const result = await Follow.deleteOne({ follower: req.user._id, following: userId });
+    if (result.deletedCount === 0) {
+      throw new AppError('Bạn chưa theo dõi người này', 404);
+    }
+
+    res.json({ message: 'Đã bỏ theo dõi' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Dùng chung cho followers và following, chỉ khác cột lọc và cột lấy ra
+const listFollows = async (req, res, next, { match, pick }) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) throw new AppError('id không hợp lệ', 400);
+
+    const user = await User.findById(id);
+    if (!user) throw new AppError('Không tìm thấy người dùng', 404);
+
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 50);
+    const filter = { [match]: id };
+
+    const [items, total] = await Promise.all([
+      Follow.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate(pick, 'name avatar bio'),
+      Follow.countDocuments(filter),
+    ]);
+
+    res.json({
+      users: items.map((item) => item[pick]).filter(Boolean),
+      total,
+      page,
+      hasMore: page * limit < total,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Ai đang theo dõi :id
+export const getFollowers = (req, res, next) =>
+  listFollows(req, res, next, { match: 'following', pick: 'follower' });
+
+// :id đang theo dõi ai
+export const getFollowing = (req, res, next) =>
+  listFollows(req, res, next, { match: 'follower', pick: 'following' });
+
+// Người đang đăng nhập có đang theo dõi :userId không
+export const checkFollowing = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    if (!mongoose.isValidObjectId(userId)) {
+      throw new AppError('userId không hợp lệ', 400);
+    }
+    const exists = await Follow.exists({ follower: req.user._id, following: userId });
+    res.json({ following: Boolean(exists) });
+  } catch (err) {
+    next(err);
+  }
+};

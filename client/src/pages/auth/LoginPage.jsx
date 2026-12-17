@@ -47,46 +47,46 @@ const LoginPage = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">Đăng nhập</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">Đăng nhập</h1>
 
-      {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+      {serverError && <p className="text-sm text-danger">{serverError}</p>}
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium">Email</label>
+        <label htmlFor="email" className="block text-sm font-semibold text-ink">Email</label>
         <input
           id="email"
           name="email"
           type="email"
           value={form.email}
           onChange={handleChange}
-          className="mt-1 w-full rounded-lg border px-3 py-2"
+          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
         />
-        {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+        {errors.email && <p className="mt-1 text-sm text-danger">{errors.email}</p>}
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium">Mật khẩu</label>
+        <label htmlFor="password" className="block text-sm font-semibold text-ink">Mật khẩu</label>
         <input
           id="password"
           name="password"
           type="password"
           value={form.password}
           onChange={handleChange}
-          className="mt-1 w-full rounded-lg border px-3 py-2"
+          className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
         />
-        {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
+        {errors.password && <p className="mt-1 text-sm text-danger">{errors.password}</p>}
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-sky-600 py-2 text-white disabled:opacity-60"
+        className="w-full cursor-pointer rounded-full bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
       </button>
 
-      <p className="text-sm">
-        Chưa có tài khoản? <Link to="/register" className="text-sky-600">Đăng ký</Link>
+      <p className="text-center text-sm text-muted">
+        Chưa có tài khoản? <Link to="/register" className="font-semibold text-tint-ink hover:underline">Đăng ký</Link>
       </p>
     </form>
   );

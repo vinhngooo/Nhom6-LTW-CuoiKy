@@ -10,19 +10,23 @@ const useFetch = (url) => {
     if (!url) return undefined;
 
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
 
-    api
-      .get(url, { signal: controller.signal })
-      .then((res) => setData(res.data))
-      .catch((err) => {
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const res = await api.get(url, { signal: controller.signal });
+        setData(res.data);
+      } catch (err) {
         if (err.name === 'CanceledError') return;
         setError(err.response?.data?.message || err.message);
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) setLoading(false);
-      });
+      }
+    };
+
+    load();
 
     return () => controller.abort();
   }, [url]);

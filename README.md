@@ -66,6 +66,37 @@ Nạp dữ liệu mẫu: `cd server && npm run seed`
 - Chạy `npm run lint` trong `client` trước khi mở PR (ESLint đã chặn `var`, bắt `const`, arrow function).
 - Server dùng Express 5: lỗi trong hàm `async` tự chuyển xuống `errorHandler`, chỉ cần `throw new AppError('...', 403)`.
 
+## Giao diện (TV1)
+
+Thiết kế trên Figma: [Noma — UI Design](https://www.figma.com/design/UKDhWyTNBQuLSZPeP1wyDO) (logo, bảng màu, trang chủ, chi tiết nhật ký, trang cá nhân).
+
+Màu và font khai báo trong `client/src/index.css`, đúng theo biến trong Figma:
+
+| Class | Figma | Dùng cho |
+| --- | --- | --- |
+| `bg-page` | sand/50 `#FAF7F2` | nền trang |
+| `bg-surface` | white | nền thẻ |
+| `text-ink` | navy/900 `#0B1F3A` | chữ chính |
+| `text-muted` | neutral/muted `#6E6A64` | chữ phụ |
+| `border-line` | neutral/border `#ECE6DC` | đường kẻ, viền thẻ |
+| `navy-900/700/500/100` | navy/* | xanh dương thẳm |
+| `desert-600/500/300/100` | desert/* | cam sa mạc: nút "Viết nhật ký", địa điểm, lượt thích |
+| `font-display` | Fraunces SemiBold | tiêu đề bài viết, tên trang |
+
+`page`, `surface`, `ink`, `muted`, `line` tự đổi màu khi sang giao diện tối.
+
+Chế độ sáng/tối:
+
+```jsx
+import { useTheme } from '../contexts/ThemeContext';
+import ThemeToggle from '../components/common/ThemeToggle';
+
+const { theme, isDark, toggleTheme, setTheme } = useTheme();
+<ThemeToggle /> // nút chuyển sáng/tối có sẵn
+```
+
+Lưu một giá trị vào localStorage: `const [value, setValue] = useLocalStorage('key', giaTriMacDinh);` (`client/src/hooks/useLocalStorage.js`).
+
 ## Phân công
 
 | | Mảng phụ trách |

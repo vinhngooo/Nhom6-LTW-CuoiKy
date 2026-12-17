@@ -1,17 +1,148 @@
 @import 'tailwindcss';
 
-/* Chế độ tối bật bằng class "dark" trên thẻ <html> (TV1 làm ThemeContext) */
+/* Chế độ tối bật bằng class "dark" trên thẻ <html> (do ThemeContext gắn) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* TV1: khai báo màu và font của Noma tại đây */
+/* Màu và font của Noma, lấy đúng theo biến trong Figma (link trong README) */
 @theme {
-  --color-brand-50: #eef7f6;
-  --color-brand-500: #1f8a7e;
-  --color-brand-600: #18736a;
-  --color-brand-700: #145c55;
+  --color-navy-900: #0b1f3a;
+  --color-navy-700: #163a63;
+  --color-navy-500: #2d5d8f;
+  --color-navy-100: #e4ecf5;
+
+  --color-desert-600: #c4652f;
+  --color-desert-500: #d97b3f;
+  --color-desert-300: #edb98a;
+  --color-desert-100: #fbebdd;
+
+
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+/*
+ * Màu theo ngữ cảnh. Component chỉ dùng các tên này (bg-surface, text-muted, hover:bg-subtle...),
+ * không dùng thẳng navy-*, nên đổi giao diện sáng/tối chỉ cần đổi biến ở đây.
+ *   page      nền trang              surface   nền thẻ, thanh bên
+ *   elevated  menu, modal, popup     line      đường kẻ, viền
+ *   ink       chữ chính              ink-soft  chữ phụ đậm (mô tả, mục menu)
+ *   muted     chữ phụ nhạt           subtle    nền nhạt: hover, mục đang chọn, ô icon
+ *   primary   màu nhấn: nút chính, gạch chân tab, viền focus, chấm trên bản đồ
+ *   primary-hover  màu nhấn khi rê chuột     primary-soft  màu nhấn nhạt đặt trên ảnh tối
+ *   tint      nền màu nhấn nhạt      tint-ink  chữ/link màu nhấn đọc được trên nền
+ *   feature   nền toast              overlay   lớp phủ sau modal      danger    lỗi
+ * Sáng: một tông xanh nước biển (nền xanh sương, chữ xanh thẳm, nhấn xanh biển), không dùng be/cam.
+ * Tối: nền đen trung tính, các lớp sáng dần lên (page < surface < elevated), nhấn màu cam.
+ */
+:root {
+  --noma-page: #f2f7fb;
+  --noma-surface: #ffffff;
+  --noma-elevated: #ffffff;
+  --noma-line: #dce6ef;
+  --noma-ink: #0b1f3a;
+  --noma-ink-soft: #1d3f63;
+  --noma-muted: #5b6f84;
+  --noma-subtle: #e3edf6;
+  --noma-tint: #e0f1fb;
+  --noma-tint-ink: #0a6aa1;
+  --noma-primary: #0e7bbd;
+  --noma-primary-hover: #0a679f;
+  --noma-primary-soft: #8fd3f7;
+  --noma-feature: #0b1f3a;
+  --noma-overlay: rgb(11 31 58 / 0.6);
+  --noma-danger: #dc2626;
+  --noma-shadow: 0 10px 30px rgb(11 31 58 / 0.12);
+}
+
+.dark {
+  --noma-page: #0a0a0a;
+  --noma-surface: #141414;
+  --noma-elevated: #1c1c1c;
+  --noma-line: #2a2a2a;
+  --noma-ink: #f5f5f4;
+  --noma-ink-soft: #d6d3d1;
+  --noma-muted: #a8a29e;
+  --noma-subtle: #242424;
+  --noma-tint: #2b1c12;
+  --noma-tint-ink: #f0a06c;
+  --noma-primary: #d97b3f;
+  --noma-primary-hover: #c4652f;
+  --noma-primary-soft: #edb98a;
+  --noma-feature: #1c1c1c;
+  --noma-overlay: rgb(0 0 0 / 0.72);
+  --noma-danger: #f87171;
+  --noma-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-page: var(--noma-page);
+  --color-surface: var(--noma-surface);
+  --color-elevated: var(--noma-elevated);
+  --color-line: var(--noma-line);
+  --color-ink: var(--noma-ink);
+  --color-ink-soft: var(--noma-ink-soft);
+  --color-muted: var(--noma-muted);
+  --color-subtle: var(--noma-subtle);
+  --color-tint: var(--noma-tint);
+  --color-tint-ink: var(--noma-tint-ink);
+  --color-primary: var(--noma-primary);
+  --color-primary-hover: var(--noma-primary-hover);
+  --color-primary-soft: var(--noma-primary-soft);
+  --color-feature: var(--noma-feature);
+  --color-overlay: var(--noma-overlay);
+  --color-danger: var(--noma-danger);
+  --shadow-pop: var(--noma-shadow);
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100;
+  @apply bg-page font-sans text-ink antialiased;
+}
+
+/*
+ * TV1 – Bản đồ Leaflet (trang cá nhân): popup, nút zoom và dòng ghi nguồn theo màu của Noma.
+ * leaflet.css tải sau file này (cùng chunk bản đồ), nên mọi rule đều bắt đầu bằng .noma-map
+ * để có độ ưu tiên cao hơn rule gốc của Leaflet.
+ */
+.noma-map .leaflet-container {
+  font-family: inherit;
+  background: var(--noma-page);
+}
+
+.noma-map .leaflet-popup-content-wrapper,
+.noma-map .leaflet-popup-tip {
+  background: var(--noma-elevated);
+  color: var(--noma-ink);
+  box-shadow: var(--noma-shadow);
+}
+
+.noma-map .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+
+/* Leaflet tự thêm margin 1.3em cho <p> trong popup; khoảng cách đã có gap của flex lo */
+.noma-map .leaflet-popup-content p {
+  margin: 0;
+}
+
+.noma-map .leaflet-container a.noma-map-link {
+  color: var(--noma-tint-ink);
+}
+
+.noma-map .leaflet-container a.leaflet-popup-close-button {
+  color: var(--noma-muted);
+}
+
+.dark .noma-map .leaflet-bar a {
+  background: var(--noma-elevated);
+  border-color: var(--noma-line);
+  color: var(--noma-ink);
+}
+
+.dark .noma-map .leaflet-container .leaflet-control-attribution {
+  background: rgb(10 10 10 / 0.8);
+  color: var(--noma-muted);
+}
+
+.dark .noma-map .leaflet-control-attribution a {
+  color: var(--noma-tint-ink);
 }

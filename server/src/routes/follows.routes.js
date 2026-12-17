@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { followUser, unfollowUser, checkFollowing } from '../controllers/follows.controller.js';
+import { authenticate } from '../middlewares/auth.js';
 
-// TV2 – Theo dõi
-// POST /api/follows  (body: { userId }) | DELETE /api/follows/:userId
 const router = Router();
 
-router.use(notImplemented('TV2'));
+router.post('/', authenticate, followUser);
+router.delete('/:userId', authenticate, unfollowUser);
+router.get('/:userId', authenticate, checkFollowing);
 
 export default router;

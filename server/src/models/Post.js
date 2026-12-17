@@ -67,6 +67,9 @@ const postSchema = new mongoose.Schema(
       default: [],
       set: normalizeHashtags,
     },
+    hidden: { type: Boolean, default: false },
+    likeCount: { type: Number, default: 0, min: 0 },
+    commentCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 );

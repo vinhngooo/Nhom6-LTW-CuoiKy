@@ -61,35 +61,35 @@ const RegisterPage = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <h1 className="text-xl font-semibold">Đăng ký</h1>
+      <h1 className="font-display text-2xl font-semibold text-ink">Đăng ký</h1>
 
-      {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+      {serverError && <p className="text-sm text-danger">{serverError}</p>}
 
       {fields.map(({ name, label, type }) => (
         <div key={name}>
-          <label htmlFor={name} className="block text-sm font-medium">{label}</label>
+          <label htmlFor={name} className="block text-sm font-semibold text-ink">{label}</label>
           <input
             id={name}
             name={name}
             type={type}
             value={form[name]}
             onChange={handleChange}
-            className="mt-1 w-full rounded-lg border px-3 py-2"
+            className="mt-1.5 w-full rounded-full border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-2 focus:outline-primary"
           />
-          {errors[name] && <p className="mt-1 text-sm text-red-600">{errors[name]}</p>}
+          {errors[name] && <p className="mt-1 text-sm text-danger">{errors[name]}</p>}
         </div>
       ))}
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-sky-600 py-2 text-white disabled:opacity-60"
+        className="w-full cursor-pointer rounded-full bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'Đang tạo tài khoản...' : 'Đăng ký'}
       </button>
 
-      <p className="text-sm">
-        Đã có tài khoản? <Link to="/login" className="text-sky-600">Đăng nhập</Link>
+      <p className="text-center text-sm text-muted">
+        Đã có tài khoản? <Link to="/login" className="font-semibold text-tint-ink hover:underline">Đăng nhập</Link>
       </p>
     </form>
   );

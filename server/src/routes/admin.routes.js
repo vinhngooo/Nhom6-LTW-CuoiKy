@@ -1,12 +1,22 @@
 import { Router } from 'express';
-import notImplemented from '../middlewares/notImplemented.js';
+import { authenticate, authorize } from '../middlewares/auth.js';
+import {
+  getReports,
+  resolveReport,
+  getUsers,
+  toggleLockUser,
+  getTopLocations,
+} from '../controllers/admin.controller.js';
 
-// TV5 – Admin (toàn bộ router dùng authenticate + authorize('admin') của TV2)
-// GET /api/admin/reports | PATCH /api/admin/reports/:id
-// GET /api/admin/users | PATCH /api/admin/users/:id/lock
-// GET /api/admin/stats/locations
 const router = Router();
 
-router.use(notImplemented('TV5'));
+// Bắt buộc đăng nhập và có quyền admin cho toàn bộ route bên dưới
+router.use(authenticate, authorize('admin'));
+
+router.get('/reports', getReports);
+router.patch('/reports/:id', resolveReport);
+router.get('/users', getUsers);
+router.patch('/users/:id/lock', toggleLockUser);
+router.get('/stats/locations', getTopLocations);
 
 export default router;
