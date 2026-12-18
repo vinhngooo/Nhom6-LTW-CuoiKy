@@ -1,6 +1,7 @@
 import Post, { MAX_POST_IMAGES } from '../models/Post.js';
 import { buildVisibleFilter } from '../middlewares/canViewPost.js';
 import { removeUploadedImages } from '../middlewares/uploadPostImages.js';
+import { attachLikedByMe, removePostInteractions } from '../services/like.service.js';
 import AppError from '../utils/AppError.js';
 
 const AUTHOR_FIELDS = 'name avatar';
@@ -9,13 +10,14 @@ const MAX_LIMIT = 50;
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const cleanText = (v) => String(v ?? '').normalize('NFC').trim();
+const normalizeOptionalText = (v) => (typeof v === 'string' ? v.normalize('NFC').trim() : v);
 const toArray = (v) => {
   if (v === undefined) return [];
   return Array.isArray(v) ? v : [v];
 };
 const splitTags = (v) =>
   toArray(v)
-    .flatMap((item) => String(item).split(/[,\s]+/))
+    .flatMap((item) => String(item).normalize('NFC').split(/[,\s]+/))
     .map((t) => t.replace(/^#+/, '').trim().toLowerCase())
     .filter(Boolean);
 const toPositiveInt = (v, fallback) => {
@@ -47,15 +49,17 @@ export const listPosts = async (req, res) => {
   const nonEmpty = conditions.filter((c) => Object.keys(c).length > 0);
   const filter = nonEmpty.length ? { $and: nonEmpty } : {};
 
-  const [items, total] = await Promise.all([
+  const [rawItems, total] = await Promise.all([
     Post.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('author', AUTHOR_FIELDS)
       .lean(),
     Post.countDocuments(filter),
   ]);
+
+  const items = await attachLikedByMe(rawItems, getUserId(req.user));
 
   res.json({
     items,
@@ -69,7 +73,8 @@ export const listPosts = async (req, res) => {
 
 export const getPost = async (req, res) => {
   await req.post.populate('author', AUTHOR_FIELDS);
-  res.json({ post: req.post });
+  const [post] = await attachLikedByMe([req.post.toObject()], getUserId(req.user));
+  res.json({ post });
 };
 
 export const createPost = async (req, res) => {
@@ -77,9 +82,9 @@ export const createPost = async (req, res) => {
 
   try {
     const post = await Post.create({
-      title,
-      content,
-      location,
+      title: normalizeOptionalText(title),
+      content: normalizeOptionalText(content),
+      location: normalizeOptionalText(location),
       travelDate,
       cost: cost === '' ? undefined : cost,
       visibility,
@@ -88,7 +93,7 @@ export const createPost = async (req, res) => {
       author: getUserId(req.user),
     });
     await post.populate('author', AUTHOR_FIELDS);
-    res.status(201).json({ post });
+    res.status(201).json({ post: { ...post.toObject(), likedByMe: false } });
   } catch (err) {
     await removeUploadedImages(req.imagePaths);
     throw err;
@@ -101,13 +106,18 @@ export const updatePost = async (req, res) => {
   const newImages = req.imagePaths ?? [];
 
   try {
-    ['title', 'content', 'location', 'travelDate', 'visibility'].forEach((key) => {
+    ['title', 'content', 'location'].forEach((key) => {
+      if (body[key] !== undefined) post[key] = normalizeOptionalText(body[key]);
+    });
+    ['travelDate', 'visibility'].forEach((key) => {
       if (body[key] !== undefined) post[key] = body[key];
     });
-    if (body.cost !== undefined && body.cost !== '') post.cost = body.cost;
+    if (body.cost !== undefined) post.cost = body.cost === '' ? 0 : body.cost;
     if (body.hashtags !== undefined) post.hashtags = splitTags(body.hashtags);
 
-    const removed = toArray(body.removeImages).filter((p) => post.images.includes(p));
+    const removed = [
+      ...new Set(toArray(body.removeImages).filter((p) => post.images.includes(p))),
+    ];
     const nextImages = [...post.images.filter((p) => !removed.includes(p)), ...newImages];
     if (nextImages.length > MAX_POST_IMAGES) {
       throw new AppError(`Tối đa ${MAX_POST_IMAGES} ảnh cho mỗi bài viết`, 400);
@@ -117,7 +127,8 @@ export const updatePost = async (req, res) => {
     await post.save();
     await removeUploadedImages(removed);
     await post.populate('author', AUTHOR_FIELDS);
-    res.json({ post });
+    const [postWithLike] = await attachLikedByMe([post.toObject()], getUserId(req.user));
+    res.json({ post: postWithLike });
   } catch (err) {
     await removeUploadedImages(newImages);
     throw err;
@@ -127,6 +138,9 @@ export const updatePost = async (req, res) => {
 export const deletePost = async (req, res) => {
   const post = req.post;
   await post.deleteOne();
-  await removeUploadedImages(post.images);
+  await Promise.all([
+    removePostInteractions(post._id),
+    removeUploadedImages(post.images),
+  ]);
   res.json({ message: 'Đã xoá bài viết' });
 };

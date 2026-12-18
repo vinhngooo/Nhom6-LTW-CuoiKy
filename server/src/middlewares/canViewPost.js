@@ -1,9 +1,10 @@
+import { isValidObjectId } from 'mongoose';
 import Post from '../models/Post.js';
 import Follow from '../models/Follow.js';
 import AppError from '../utils/AppError.js';
 
 const getUserId = (user) => String(user?._id ?? user?.id ?? '');
-const getAuthorId = (post) => String(post.author?._id ?? post.author);
+const getAuthorId = (post) => String(post.author?._id ?? post.author ?? '');
 
 export const userCanViewPost = async (post, user) => {
   const isAdmin = user?.role === 'admin';
@@ -13,6 +14,7 @@ export const userCanViewPost = async (post, user) => {
 
   const userId = getUserId(user);
   const authorId = getAuthorId(post);
+  if (!userId || !authorId) return false;
 
   if (isAdmin || userId === authorId) return true;
 
@@ -36,6 +38,10 @@ export const buildVisibleFilter = async (user) => {
 
 const canViewPost = async (req, res, next) => {
   const postId = req.params.id ?? req.params.postId;
+  if (!isValidObjectId(postId)) {
+    throw new AppError('Không tìm thấy bài viết', 404);
+  }
+
   const post = await Post.findById(postId);
   if (!post) throw new AppError('Không tìm thấy bài viết', 404);
 
