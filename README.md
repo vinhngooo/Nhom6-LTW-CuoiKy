@@ -83,10 +83,15 @@ Lưu ý: ổ đĩa Render bản miễn phí bị xoá mỗi lần deploy lại, 
 
 ## Tài khoản demo
 
+Sau khi chạy `cd server && npm run seed` (lệnh này xoá toàn bộ database đang dùng rồi nạp lại dữ liệu mẫu):
+
 | Vai trò | Email | Mật khẩu |
 | --- | --- | --- |
-| Admin | (điền sau khi làm seed) | |
-| Thành viên | | |
+| Admin | admin@noma.vn | 123456 |
+| Thành viên | lan@noma.vn | 123456 |
+| Tài khoản bị khoá (demo mở khoá) | khoa@noma.vn | 123456 |
+
+Ngoài ra có 10 thành viên khác (`quan@`, `ha@`, `huy@`, `anh@`, `nam@`, `mai@`, `long@`, `linh@`, `chau@`, `kiet@` + `noma.vn`), cùng mật khẩu `123456`.
 
 ## Quy tắc làm việc
 
