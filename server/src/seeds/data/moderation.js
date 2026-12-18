@@ -63,24 +63,26 @@ export const seedNotificationsAndReports = async (users, posts) => {
   });
 
   comments.forEach((c) => {
+    const postAuthor = postAuthorMap.get(String(c.post));
+    pushNotif({
+      recipient: postAuthor,
+      actor: c.author,
+      type: 'comment',
+      post: c.post,
+      createdAt: c.createdAt,
+    });
+
     if (c.parentComment) {
       const parentAuthor = commentAuthorMap.get(String(c.parentComment));
-      pushNotif({
-        recipient: parentAuthor,
-        actor: c.author,
-        type: 'reply',
-        post: c.post,
-        createdAt: c.createdAt,
-      });
-    } else {
-      const postAuthor = postAuthorMap.get(String(c.post));
-      pushNotif({
-        recipient: postAuthor,
-        actor: c.author,
-        type: 'comment',
-        post: c.post,
-        createdAt: c.createdAt,
-      });
+      if (parentAuthor && String(parentAuthor) !== String(postAuthor)) {
+        pushNotif({
+          recipient: parentAuthor,
+          actor: c.author,
+          type: 'reply',
+          post: c.post,
+          createdAt: c.createdAt,
+        });
+      }
     }
   });
 
