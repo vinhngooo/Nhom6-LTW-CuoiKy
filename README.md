@@ -73,10 +73,10 @@ Kiểm tra: mở `https://<api>.onrender.com/api/health`.
 | --- | --- |
 | Root Directory | `client` |
 | Framework Preset | Vite (build `npm run build`, output `dist`) |
-| Environment | `VITE_API_URL=https://<api>.onrender.com/api` |
+| Environment | Không cần đặt `VITE_API_URL` |
 
-`VITE_API_URL` được gắn vào lúc build: đổi giá trị thì phải **Redeploy**.
-`client/vercel.json` chuyển mọi đường dẫn về `index.html`, để F5 ở `/profile/...` không bị 404.
+`client/vercel.json` chuyển `/api/...` và `/uploads/...` sang server `https://noma-server.onrender.com`, còn lại về `index.html` (để F5 ở `/profile/...` không bị 404). Đổi server thì sửa domain trong file này.
+Vì client và server cùng domain qua Vercel nên không vướng CORS. Nếu vẫn đặt `VITE_API_URL` trỏ thẳng sang Render thì `CLIENT_URL` trên Render phải có domain Vercel, và đổi giá trị thì phải **Redeploy**.
 Ảnh upload được ghép domain server qua `assetUrl()` (`client/src/utils/assetUrl.js`), ai hiển thị ảnh từ server thì dùng hàm này.
 
 Lưu ý: ổ đĩa Render bản miễn phí bị xoá mỗi lần deploy lại, ảnh đã upload sẽ mất. Dữ liệu trong MongoDB vẫn còn.
