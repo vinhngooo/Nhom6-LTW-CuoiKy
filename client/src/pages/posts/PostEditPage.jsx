@@ -22,7 +22,7 @@ const PostEditContent = ({ id }) => {
     );
   }
 
-  if (error || !data) {
+  if (error || !data?.post) {
     return (
       <EmptyState
         title="Không mở được nhật ký"
