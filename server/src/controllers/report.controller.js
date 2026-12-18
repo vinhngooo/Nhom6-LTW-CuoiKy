@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Report from '../models/Report.js';
 import Post from '../models/Post.js';
 import AppError from '../utils/AppError.js';
+import { userCanViewPost } from '../middlewares/canViewPost.js';
 
 // POST /api/reports
 export const createReport = async (req, res) => {
@@ -17,7 +18,7 @@ export const createReport = async (req, res) => {
   }
 
   const post = await Post.findById(postId);
-  if (!post) {
+  if (!post || !(await userCanViewPost(post, req.user))) {
     throw new AppError('Không tìm thấy bài viết', 404);
   }
 

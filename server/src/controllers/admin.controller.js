@@ -1,15 +1,9 @@
 import mongoose from 'mongoose';
 import Report from '../models/Report.js';
 import Post from '../models/Post.js';
+import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
-
-const getUserModel = () => {
-  const User = mongoose.models.User;
-  if (!User) {
-    throw new AppError('Model User chưa được khởi tạo (đang chờ TV2)', 500);
-  }
-  return User;
-};
+import { findPlaceCoords } from '../utils/placeCoords.js';
 
 // GET /api/admin/reports?status=pending&page=1&limit=10
 export const getReports = async (req, res) => {
@@ -85,7 +79,6 @@ export const resolveReport = async (req, res) => {
 
 // GET /api/admin/users?search=...&page=1&limit=10
 export const getUsers = async (req, res) => {
-  const User = getUserModel();
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
   const skip = (page - 1) * limit;
@@ -123,7 +116,6 @@ export const getUsers = async (req, res) => {
 
 // PATCH /api/admin/users/:id/lock
 export const toggleLockUser = async (req, res) => {
-  const User = getUserModel();
   const { id } = req.params;
 
   if (!mongoose.isValidObjectId(id)) {
@@ -139,6 +131,10 @@ export const toggleLockUser = async (req, res) => {
     throw new AppError('Không tìm thấy người dùng', 404);
   }
 
+  if (user.role === 'admin') {
+    throw new AppError('Không thể khóa tài khoản quản trị', 400);
+  }
+
   user.status = user.status === 'locked' ? 'active' : 'locked';
   await user.save();
 
@@ -152,7 +148,7 @@ export const toggleLockUser = async (req, res) => {
 export const getTopLocations = async (req, res) => {
   const limit = Math.min(20, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
 
-  const locations = await Post.aggregate([
+  const groups = await Post.aggregate([
     {
       $match: {
         hidden: { $ne: true },
@@ -161,26 +157,26 @@ export const getTopLocations = async (req, res) => {
     },
     {
       $group: {
-        _id: { $trim: { input: '$location' } },
+        _id: { $toLower: { $trim: { input: '$location' } } },
+        name: { $first: { $trim: { input: '$location' } } },
         postCount: { $sum: 1 },
         totalLikes: { $sum: { $ifNull: ['$likeCount', 0] } },
       },
     },
-    {
-      $sort: { postCount: -1, totalLikes: -1 },
-    },
-    {
-      $limit: limit,
-    },
-    {
-      $project: {
-        _id: 0,
-        location: '$_id',
-        postCount: 1,
-        totalLikes: 1,
-      },
-    },
   ]);
+
+  const merged = new Map();
+  groups.forEach((g) => {
+    const name = findPlaceCoords(g.name)?.name ?? g.name;
+    const cur = merged.get(name) ?? { location: name, postCount: 0, totalLikes: 0 };
+    cur.postCount += g.postCount;
+    cur.totalLikes += g.totalLikes;
+    merged.set(name, cur);
+  });
+
+  const locations = [...merged.values()]
+    .sort((a, b) => b.postCount - a.postCount || b.totalLikes - a.totalLikes)
+    .slice(0, limit);
 
   res.status(200).json({ locations });
 };
