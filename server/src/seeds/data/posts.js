@@ -16,7 +16,7 @@ const PLACES = [
   { full: 'Tràng An, Ninh Bình', short: 'Tràng An', tag: 'trangan' },
   { full: 'Cố đô Huế, Thừa Thiên Huế', short: 'Huế', tag: 'hue' },
   { full: 'Nha Trang, Khánh Hòa', short: 'Nha Trang', tag: 'nhatrang' },
-  { full: 'Côn Đảo, Bà Rịa - Vũng Tàu', short: 'Côn Đảo', tag: 'condao' },
+  { full: 'Côn Đảo', short: 'Côn Đảo', tag: 'condao' },
   { full: 'Mộc Châu, Sơn La', short: 'Mộc Châu', tag: 'mocchau' },
   { full: 'Đà Nẵng', short: 'Đà Nẵng', tag: 'danang' },
   { full: 'Quy Nhơn, Bình Định', short: 'Quy Nhơn', tag: 'quynhon' },
