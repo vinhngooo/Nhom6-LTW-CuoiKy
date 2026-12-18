@@ -1,72 +1,31 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import Avatar from '../../components/common/Avatar.jsx';
 import Button from '../../components/common/Button.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
+import Modal from '../../components/common/Modal.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
+import { BackIcon, FlagIcon, MapIcon } from '../../components/common/icons.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
-import useFetch from '../../hooks/useFetch';
+import CommentSection from '../../features/feed/CommentSection.jsx';
+import LikeButton from '../../features/feed/LikeButton.jsx';
+import FollowButton from '../../features/follows/FollowButton.jsx';
+import PostGallery from '../../features/posts/PostGallery.jsx';
+import ReportModal from '../../features/reports/ReportModal.jsx';
 import api from '../../services/api';
-import { assetUrl } from '../../utils/assetUrl';
-import { formatCount } from '../../utils/formatNumber';
+import { formatMoney, formatMonthYear } from '../../utils/formatNumber';
+import { formatTimeAgo } from '../../utils/formatTime';
 
-const PinIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-    <circle cx="12" cy="10" r="3" />
-  </svg>
-);
+const EMPTY_CLASS = 'mx-auto mt-10 max-w-lg';
 
-const CalendarIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <path d="M16 2v4M8 2v4M3 10h18" />
-  </svg>
-);
-
-const WalletIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 7H5a2 2 0 0 1 0-4h13v4" />
-    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-    <path d="M21 12h-4a2 2 0 0 0 0 4h4v-4Z" />
-  </svg>
-);
-
-const formatDate = (value) => {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN');
-};
-
-const formatCost = (value) => {
-  const amount = Number(value);
-  if (!Number.isFinite(amount) || amount <= 0) return 'Không ghi';
-  return `${new Intl.NumberFormat('vi-VN').format(amount)} đ`;
-};
-
-const PostDetailContent = ({ id }) => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const toast = useToast();
-  const { data, loading, error } = useFetch(`/posts/${id}`);
-  const [activeImage, setActiveImage] = useState(0);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-24">
-        <Spinner size="lg" className="text-primary" />
-      </div>
-    );
-  }
-
-  if (error || !data?.post) {
+const ErrorView = ({ code, message, location, onRetry }) => {
+  if (code === 400 || code === 404) {
     return (
       <EmptyState
-        title="Không mở được nhật ký"
-        description={error ?? 'Nhật ký này không tồn tại hoặc bạn không có quyền xem.'}
-        className="mx-auto mt-10 max-w-lg"
+        title="Không tìm thấy nhật ký"
+        description="Nhật ký này không tồn tại hoặc đã bị xoá."
+        className={EMPTY_CLASS}
         action={
           <Button as={Link} to="/">
             Về trang khám phá
@@ -76,184 +35,220 @@ const PostDetailContent = ({ id }) => {
     );
   }
 
-  const post = data.post;
-  const images = Array.isArray(post.images) ? post.images : [];
-  const safeIndex = activeImage < images.length ? activeImage : 0;
-  const author = typeof post.author === 'object' && post.author !== null ? post.author : null;
+  if (code === 401) {
+    return (
+      <EmptyState
+        title="Đăng nhập để xem nhật ký này"
+        description="Nhật ký này chỉ dành cho người theo dõi tác giả. Hãy đăng nhập để tiếp tục."
+        className={EMPTY_CLASS}
+        action={
+          <Button as={Link} to="/login" state={{ from: location }}>
+            Đăng nhập
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (code === 403) {
+    return (
+      <EmptyState
+        title="Không thể xem nhật ký này"
+        description="Nhật ký này chỉ dành cho người theo dõi tác giả."
+        className={EMPTY_CLASS}
+        action={
+          <Button as={Link} to="/">
+            Về trang khám phá
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <EmptyState
+      title="Không tải được nhật ký"
+      description={message}
+      className={EMPTY_CLASS}
+      action={<Button onClick={onRetry}>Thử lại</Button>}
+    />
+  );
+};
+
+const PostDetailContent = ({ id }) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
+  const [state, setState] = useState({ status: 'loading', post: null, code: 0, message: '' });
+  const [attempt, setAttempt] = useState(0);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const load = async () => {
+      setState({ status: 'loading', post: null, code: 0, message: '' });
+      try {
+        const res = await api.get(`/posts/${id}`, { signal: controller.signal });
+        setState({ status: 'ready', post: res.data.post, code: 0, message: '' });
+      } catch (err) {
+        if (controller.signal.aborted || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
+        setState({
+          status: 'error',
+          post: null,
+          code: err.response?.status ?? 0,
+          message: err.response?.data?.message || err.message,
+        });
+      }
+    };
+
+    load();
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  if (state.status === 'loading') {
+    return (
+      <div className="flex justify-center py-24">
+        <Spinner size="lg" className="text-primary" />
+      </div>
+    );
+  }
+
+  if (state.status === 'error') {
+    return (
+      <ErrorView
+        code={state.code}
+        message={state.message}
+        location={location}
+        onRetry={() => setAttempt((count) => count + 1)}
+      />
+    );
+  }
+
+  const post = state.post;
+  const author = post.author && typeof post.author === 'object' ? post.author : null;
   const authorId = author?._id ?? post.author;
-  const userId = user?.id ?? user?._id;
-  const isOwner = Boolean(userId && authorId) && String(userId) === String(authorId);
-  const canDelete = isOwner || user?.role === 'admin';
-  const travelDateText = formatDate(post.travelDate);
-  const createdAtText = formatDate(post.createdAt);
+  const isOwner = Boolean(user) && Boolean(authorId) && String(user.id) === String(authorId);
+  const isAdmin = user?.role === 'admin';
+  const canDelete = isOwner || isAdmin;
+  const cost = Number(post.cost) > 0 ? formatMoney(post.cost) : 'Không ghi';
+
+  const handleReportClick = () => {
+    if (!user) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    setReportOpen(true);
+  };
 
   const handleDelete = async () => {
     if (deleting) return;
     setDeleting(true);
     try {
       await api.delete(`/posts/${post._id}`);
-      toast.success('Đã xoá bài viết');
-      navigate('/', { replace: true });
+      toast.success('Đã xoá nhật ký');
+      navigate(isAdmin ? '/' : `/users/${user.id}`, { replace: true });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Không thể xoá bài viết, vui lòng thử lại');
+      toast.error(err.response?.data?.message || 'Không thể xoá nhật ký, vui lòng thử lại');
       setDeleting(false);
-      setConfirmDelete(false);
+      setDeleteOpen(false);
     }
   };
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="text-sm font-medium text-muted transition hover:text-ink">
-          ← Về khám phá
-        </Link>
+        <Button as={Link} to="/" variant="text" icon={<BackIcon size={18} />}>
+          Về khám phá
+        </Button>
 
         {canDelete && (
           <div className="flex flex-wrap items-center gap-2">
-            {isOwner && !confirmDelete && (
-              <Button as={Link} to={`/posts/${post._id}/edit`} variant="outline">
-                Sửa bài
+            {isOwner && (
+              <Button as={Link} to={`/posts/${post._id}/edit`} variant="outline" size="sm">
+                Sửa
               </Button>
             )}
-            {!confirmDelete ? (
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                className="cursor-pointer rounded-full border border-danger/40 px-4 py-2 text-sm font-medium text-danger transition hover:bg-subtle active:opacity-70"
-              >
-                Xoá bài
-              </button>
-            ) : (
-              <>
-                <span className="text-xs text-muted">Xoá vĩnh viễn bài này?</span>
-                <button
-                  type="button"
-                  disabled={deleting}
-                  onClick={handleDelete}
-                  className="cursor-pointer rounded-full border border-danger px-4 py-2 text-sm font-medium text-danger transition hover:bg-subtle active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {deleting ? 'Đang xoá...' : 'Xác nhận xoá'}
-                </button>
-                <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>
-                  Huỷ
-                </Button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              className="cursor-pointer rounded-full border border-danger px-3.5 py-1.5 text-xs font-medium text-danger transition hover:bg-subtle active:opacity-70"
+            >
+              Xoá
+            </button>
           </div>
         )}
       </div>
 
-      <header className="flex flex-col gap-4">
-        {(post.visibility === 'followers' || post.hidden) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {post.visibility === 'followers' && (
-              <span className="rounded-full bg-tint px-3 py-1 text-xs font-medium text-tint-ink">
-                Chỉ người theo dõi
-              </span>
-            )}
-            {post.hidden && (
-              <span className="rounded-full bg-subtle px-3 py-1 text-xs font-medium text-danger">
-                Đang bị ẩn
-              </span>
-            )}
-          </div>
-        )}
-
-        <h1 className="font-display text-[32px] leading-tight text-ink">{post.title}</h1>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {authorId ? (
-            <Link to={`/users/${authorId}`} className="group flex items-center gap-3">
-              {author?.avatar ? (
-                <img
-                  src={assetUrl(author.avatar)}
-                  alt={author?.name || 'Tác giả'}
-                  className="size-10 rounded-full border border-line object-cover"
-                />
-              ) : (
-                <span className="inline-flex size-10 items-center justify-center rounded-full bg-tint text-sm font-semibold text-tint-ink">
-                  {(author?.name || '?').slice(0, 1).toUpperCase()}
-                </span>
-              )}
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-ink group-hover:underline">
-                  {author?.name || 'Thành viên Noma'}
-                </span>
-                {createdAtText && <span className="text-xs text-muted">Đăng ngày {createdAtText}</span>}
-              </div>
-            </Link>
-          ) : (
-            <span className="text-sm text-muted">Thành viên Noma</span>
-          )}
-
-          <div className="flex items-center gap-4 text-xs font-medium text-muted">
-            <span>{formatCount(post.likeCount ?? 0)} lượt thích</span>
-            <span>{formatCount(post.commentCount ?? 0)} bình luận</span>
-          </div>
-        </div>
-      </header>
-
-      {images.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div className="overflow-hidden rounded-[18px] border border-line bg-subtle">
-            <img
-              src={assetUrl(images[safeIndex])}
-              alt={post.title}
-              className="max-h-[520px] w-full object-cover"
-            />
-          </div>
-
-          {images.length > 1 && (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-              {images.map((src, index) => (
-                <button
-                  key={`${src}-${index}`}
-                  type="button"
-                  onClick={() => setActiveImage(index)}
-                  aria-label={`Xem ảnh ${index + 1}`}
-                  className={`cursor-pointer overflow-hidden rounded-[12px] border transition active:opacity-70 ${
-                    index === safeIndex ? 'border-primary ring-2 ring-primary/30' : 'border-line opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <img src={assetUrl(src)} alt="" className="aspect-square w-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
+      {post.hidden && (
+        <div role="status" className="rounded-[14px] bg-tint px-4 py-3 text-sm font-medium text-tint-ink">
+          Bài viết này đang bị ẩn do vi phạm
         </div>
       )}
 
-      <div className="grid gap-3 rounded-[18px] border border-line bg-surface p-4 sm:grid-cols-3">
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 text-tint-ink"><PinIcon /></span>
+      <header className="flex flex-col gap-4">
+        {post.visibility === 'followers' && (
           <div>
-            <p className="text-xs text-muted">Địa điểm</p>
-            <p className="text-sm font-medium text-ink">{post.location}</p>
+            <span className="inline-block rounded-full bg-tint px-3 py-1 text-xs font-medium text-tint-ink">
+              Chỉ người theo dõi
+            </span>
           </div>
-        </div>
+        )}
 
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 text-tint-ink"><CalendarIcon /></span>
-          <div>
-            <p className="text-xs text-muted">Ngày đi</p>
-            <p className="text-sm font-medium text-ink">{travelDateText || 'Không ghi'}</p>
-          </div>
-        </div>
+        <h1 className="font-display text-[32px] leading-tight text-ink sm:text-[40px]">{post.title}</h1>
 
-        <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 text-tint-ink"><WalletIcon /></span>
-          <div>
-            <p className="text-xs text-muted">Chi phí</p>
-            <p className="text-sm font-medium text-ink">{formatCost(post.cost)}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar name={author?.name} src={author?.avatar} size={44} />
+            <div className="min-w-0">
+              {authorId ? (
+                <Link to={`/users/${authorId}`} className="block truncate text-sm font-semibold text-ink hover:underline">
+                  {author?.name || 'Thành viên Noma'}
+                </Link>
+              ) : (
+                <span className="block truncate text-sm font-semibold text-ink">Người dùng ẩn danh</span>
+              )}
+              <p className="text-xs text-muted">
+                <time dateTime={post.createdAt}>{formatTimeAgo(post.createdAt)}</time>
+              </p>
+            </div>
           </div>
+
+          {authorId && <FollowButton userId={authorId} />}
+        </div>
+      </header>
+
+      <PostGallery images={Array.isArray(post.images) ? post.images : []} title={post.title} />
+
+      <div className="grid gap-4 rounded-[18px] border border-line bg-surface p-4 sm:grid-cols-3">
+        <div>
+          <p className="text-xs text-muted">Địa điểm</p>
+          <Link
+            to={`/search?location=${encodeURIComponent(post.location)}`}
+            className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline"
+          >
+            <MapIcon size={16} />
+            {post.location}
+          </Link>
+        </div>
+        <div>
+          <p className="text-xs text-muted">Ngày đi</p>
+          <p className="mt-1 text-sm font-medium text-ink">{formatMonthYear(post.travelDate) || 'Không ghi'}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">Chi phí</p>
+          <p className="mt-1 text-sm font-medium text-ink">{cost}</p>
         </div>
       </div>
 
-      <div className="rounded-[18px] border border-line bg-surface p-5 sm:p-6">
-        <p className="whitespace-pre-line text-sm leading-7 text-ink-soft sm:text-base">{post.content}</p>
+      <div className="flex flex-col gap-5">
+        <p className="text-base leading-7 break-words whitespace-pre-wrap text-ink-soft">{post.content}</p>
 
         {Array.isArray(post.hashtags) && post.hashtags.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2">
             {post.hashtags.map((tag) => (
               <li key={tag}>
                 <Link
@@ -268,7 +263,46 @@ const PostDetailContent = ({ id }) => {
         )}
       </div>
 
-      {/* TV4 có thể gắn LikeButton và CommentSection tại đây */}
+      <div className="flex items-center justify-between border-y border-line py-2">
+        <LikeButton postId={post._id} liked={post.likedByMe} count={post.likeCount} />
+        {!isOwner && (
+          <Button variant="text" icon={<FlagIcon size={16} />} onClick={handleReportClick}>
+            Báo cáo
+          </Button>
+        )}
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold text-ink">Bình luận</h2>
+        <CommentSection postId={post._id} />
+      </section>
+
+      <ReportModal isOpen={reportOpen} onClose={() => setReportOpen(false)} postId={post._id} />
+
+      <Modal
+        open={deleteOpen}
+        onClose={() => {
+          if (!deleting) setDeleteOpen(false);
+        }}
+        title="Xoá nhật ký?"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={deleting}>
+              Huỷ
+            </Button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-danger px-[18px] py-2.5 text-sm font-semibold text-white transition active:opacity-70 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {deleting ? 'Đang xoá...' : 'Xoá nhật ký'}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">Nhật ký, ảnh, lượt thích và bình luận của bài này sẽ bị xoá vĩnh viễn.</p>
+      </Modal>
     </article>
   );
 };
