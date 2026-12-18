@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Follow from '../models/Follow.js';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
+import { createNotification } from '../services/notification.service.js';
 
 export const followUser = async (req, res, next) => {
   try {
@@ -20,7 +21,12 @@ export const followUser = async (req, res, next) => {
     // Theo dõi trùng: unique index ném lỗi 11000, errorHandler đổi thành 409
     const follow = await Follow.create({ follower: req.user._id, following: userId });
 
-    // TODO: gọi createNotification của TV5 (type 'follow') khi hàm đó có trong repo
+    try {
+      await createNotification({ recipient: target._id, actor: req.user._id, type: 'follow' });
+    } catch (err) {
+      // Lỗi tạo thông báo không được làm hỏng thao tác theo dõi
+      console.error('Không tạo được thông báo theo dõi:', err.message);
+    }
 
     res.status(201).json({ follow });
   } catch (err) {
