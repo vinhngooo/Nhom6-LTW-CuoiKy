@@ -2,6 +2,7 @@ import Post, { MAX_POST_IMAGES } from '../models/Post.js';
 import { buildVisibleFilter } from '../middlewares/canViewPost.js';
 import { removeUploadedImages } from '../middlewares/uploadPostImages.js';
 import { attachLikedByMe, removePostInteractions } from '../services/like.service.js';
+import { removePostNotifications } from '../services/notification.service.js';
 import AppError from '../utils/AppError.js';
 
 const AUTHOR_FIELDS = 'name avatar';
@@ -140,6 +141,7 @@ export const deletePost = async (req, res) => {
   await post.deleteOne();
   await Promise.all([
     removePostInteractions(post._id),
+    removePostNotifications(post._id),
     removeUploadedImages(post.images),
   ]);
   res.json({ message: 'Đã xoá bài viết' });
