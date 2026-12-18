@@ -17,7 +17,7 @@ const notificationSchema = new Schema(
     type: {
       type: String,
       enum: {
-        values: ['like', 'comment', 'follow'],
+        values: ['like', 'comment', 'reply', 'follow'],
         message: 'Loại thông báo không hợp lệ',
       },
       required: [true, 'Loại thông báo là bắt buộc'],

@@ -1,13 +1,13 @@
 import Notification from '../models/Notification.js';
 
 /**
- * Tạo thông báo mới khi có tương tác (like, comment, follow).
+ * Tạo thông báo mới khi có tương tác (like, comment, reply, follow).
  * Tự động bỏ qua nếu người thực hiện cũng chính là người nhận.
  *
  * @param {Object} params
  * @param {string|ObjectId} params.recipient - ID người nhận thông báo
  * @param {string|ObjectId} params.actor - ID người thực hiện hành động
- * @param {'like'|'comment'|'follow'} params.type - Loại thông báo
+ * @param {'like'|'comment'|'reply'|'follow'} params.type - Loại thông báo
  * @param {string|ObjectId|null} [params.post=null] - ID bài viết (nếu có)
  * @returns {Promise<Object|null>}
  */
@@ -21,14 +21,35 @@ export const createNotification = async ({ recipient, actor, type, post = null }
     return null;
   }
 
+  const normalizedPost = type === 'follow' ? null : post;
+
+  // Thích, bỏ thích rồi thích lại (hoặc theo dõi lại) không tạo thông báo lặp
+  if (type === 'like' || type === 'follow') {
+    await Notification.deleteMany({
+      recipient,
+      actor,
+      type,
+      post: normalizedPost,
+    });
+  }
+
   const notification = await Notification.create({
     recipient,
     actor,
     type,
-    post: type === 'follow' ? null : post,
+    post: normalizedPost,
   });
 
-  // TODO (Giai đoạn 4 - Socket.IO): Emit sự kiện 'notification:new' tới room của recipient tại đây
 
   return notification;
+};
+
+/**
+ * Xoá toàn bộ thông báo liên quan đến một bài viết (dùng khi xoá bài).
+ *
+ * @param {string|ObjectId} postId
+ * @returns {Promise<void>}
+ */
+export const removePostNotifications = async (postId) => {
+  await Notification.deleteMany({ post: postId });
 };

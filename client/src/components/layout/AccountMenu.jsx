@@ -5,7 +5,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import Avatar from '../common/Avatar.jsx';
 import Button from '../common/Button.jsx';
 import ThemeToggle from '../common/ThemeToggle.jsx';
-import { LogOutIcon, MoreIcon, UserIcon } from '../common/icons.jsx';
+import { ChartIcon, LogOutIcon, MoreIcon, UserIcon } from '../common/icons.jsx';
 
 const menuItemClass =
   'flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-subtle active:opacity-50';
@@ -80,6 +80,20 @@ const AccountMenu = ({ onNavigate }) => {
             <UserIcon size={18} />
             Trang cá nhân
           </Link>
+          {user.role === 'admin' && (
+            <Link
+              role="menuitem"
+              to="/admin"
+              className={menuItemClass}
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+            >
+              <ChartIcon size={18} />
+              Trang quản trị
+            </Link>
+          )}
           <button role="menuitem" type="button" className={menuItemClass} onClick={toggleTheme}>
             <MoonIcon />
             {isDark ? 'Giao diện sáng' : 'Giao diện tối'}
