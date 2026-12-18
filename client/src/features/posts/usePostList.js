@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../../services/api';
 
 const LIMIT = 12;
@@ -11,11 +11,13 @@ const usePostList = ({ q = '', location = '', hashtag = '' } = {}) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
     const load = async () => {
+      busyRef.current = true;
       setLoading(true);
       setError(null);
 
@@ -27,14 +29,21 @@ const usePostList = ({ q = '', location = '', hashtag = '' } = {}) => {
       try {
         const res = await api.get('/posts', { params, signal: controller.signal });
         if (controller.signal.aborted) return;
-        setItems((prev) => (page === 1 ? res.data.items : [...prev, ...res.data.items]));
+        setItems((prev) => {
+          if (page === 1) return res.data.items;
+          const seen = new Set(prev.map((post) => post._id));
+          return [...prev, ...res.data.items.filter((post) => !seen.has(post._id))];
+        });
         setTotal(res.data.total);
         setHasMore(res.data.hasMore);
       } catch (err) {
         if (controller.signal.aborted || err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
         setError(err.response?.data?.message || err.message);
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          busyRef.current = false;
+        }
       }
     };
 
@@ -42,11 +51,13 @@ const usePostList = ({ q = '', location = '', hashtag = '' } = {}) => {
     return () => controller.abort();
   }, [q, location, hashtag, page, attempt]);
 
-  const loadMore = () => {
-    if (!loading && hasMore) setPage((current) => current + 1);
-  };
+  const loadMore = useCallback(() => {
+    if (busyRef.current || !hasMore) return;
+    busyRef.current = true;
+    setPage((current) => current + 1);
+  }, [hasMore]);
 
-  const retry = () => setAttempt((count) => count + 1);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
   return { items, total, hasMore, loading, error, loadMore, retry };
 };
