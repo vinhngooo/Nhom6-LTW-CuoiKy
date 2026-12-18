@@ -43,8 +43,13 @@ const AdminReportsPage = () => {
       if (statusFilter !== 'all') params.status = statusFilter;
 
       const res = await api.get('/admin/reports', { params });
+      const total = Math.max(1, res.data.pagination?.totalPages ?? 1);
+      if (page > total) {
+        setPage(total);
+        return;
+      }
       setReports(res.data.items || []);
-      setTotalPages(res.data.pagination?.totalPages ?? 1);
+      setTotalPages(total);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Không thể tải danh sách báo cáo.');
     } finally {

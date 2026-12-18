@@ -38,7 +38,11 @@ const NotificationsPage = () => {
         const { items: list = [], pagination } = res.data;
         const totalPages = pagination?.totalPages ?? 1;
 
-        setItems((prev) => (append ? [...prev, ...list] : list));
+        setItems((prev) => {
+        if (!append) return list;
+        const seen = new Set(prev.map((n) => n._id));
+        return [...prev, ...list.filter((n) => !seen.has(n._id))];
+      });
         setPage(pageNum);
         setHasMore(pageNum < totalPages);
       } catch (err) {
