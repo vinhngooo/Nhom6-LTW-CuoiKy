@@ -234,6 +234,16 @@ body {
   background: var(--noma-page);
 }
 
+/* Nền OSM nhiều màu: giảm bớt cho hợp giao diện. Chế độ tối thì đảo màu thành bản đồ tối.
+ * Chỉ lọc lớp ảnh nền, các chấm địa điểm (lớp overlay) giữ nguyên màu. */
+.noma-map .leaflet-tile-pane {
+  filter: saturate(0.7) brightness(1.02);
+}
+
+.dark .noma-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.85) contrast(0.9);
+}
+
 .noma-map .leaflet-popup-content-wrapper,
 .noma-map .leaflet-popup-tip {
   background: var(--noma-elevated);
