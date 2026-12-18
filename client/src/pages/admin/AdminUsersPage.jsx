@@ -1,52 +1,68 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../../services/api.js';
+import Avatar from '../../components/common/Avatar.jsx';
+import Button from '../../components/common/Button.jsx';
+import EmptyState from '../../components/common/EmptyState.jsx';
+import Spinner from '../../components/common/Spinner.jsx';
+import { UsersIcon } from '../../components/common/icons.jsx';
+import { useToast } from '../../contexts/ToastContext.jsx';
+
+const ROLE_LABEL = {
+  member: 'Thành viên',
+  admin: 'Quản trị',
+};
 
 const AdminUsersPage = () => {
+  const toast = useToast();
   const [users, setUsers] = useState([]);
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState('');
-  const [error, setError] = useState('');
 
-  const fetchUsers = useCallback(async (keyword = '') => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
-      setError('');
-      const params = keyword.trim() ? { search: keyword.trim() } : {};
+      const params = { page, limit: 10 };
+      if (keyword.trim()) params.search = keyword.trim();
+
       const res = await api.get('/admin/users', { params });
-      const payload = res.data?.data ?? res.data;
-      const list = payload?.items ?? payload?.users ?? (Array.isArray(payload) ? payload : []);
-      setUsers(list);
+      setUsers(res.data.items || []);
+      setTotalPages(res.data.pagination?.totalPages ?? 1);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tải danh sách người dùng.');
+      toast.error(err.response?.data?.message || 'Không thể tải danh sách người dùng.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, keyword, toast]);
 
   useEffect(() => {
-    fetchUsers('');
+    fetchUsers();
   }, [fetchUsers]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchUsers(search);
+    setPage(1);
+    setKeyword(searchInput);
   };
 
   const handleToggleLock = async (userId) => {
     try {
       setTogglingId(userId);
-      setError('');
-      await api.patch(`/admin/users/${userId}/lock`);
+      const res = await api.patch(`/admin/users/${userId}/lock`);
+      const updatedUser = res.data.user;
       setUsers((prev) =>
         prev.map((u) =>
           u._id === userId
-            ? { ...u, status: u.status === 'locked' ? 'active' : 'locked' }
+            ? { ...u, status: updatedUser?.status ?? (u.status === 'locked' ? 'active' : 'locked') }
             : u
         )
       );
+      toast.success(res.data.message || 'Đã cập nhật trạng thái tài khoản');
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể cập nhật trạng thái tài khoản.');
+      toast.error(err.response?.data?.message || 'Không thể cập nhật trạng thái tài khoản.');
     } finally {
       setTogglingId('');
     }
@@ -56,45 +72,40 @@ const AdminUsersPage = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Quản lý người dùng</h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
+          <h1 className="font-display text-2xl font-bold text-ink">Quản lý người dùng</h1>
+          <p className="text-sm text-muted">
             Tìm kiếm và khóa/mở khóa tài khoản vi phạm
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="flex gap-2">
+        <form onSubmit={handleSearch} className="flex items-center gap-2">
           <input
             type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Tìm theo tên hoặc email..."
-            className="w-56 rounded-lg border border-stone-300 bg-transparent px-3 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500 dark:border-stone-700 dark:text-stone-100"
+            className="w-56 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-primary"
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-stone-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200"
-          >
+          <Button type="submit" variant="primary" size="sm">
             Tìm
-          </button>
+          </Button>
         </form>
       </div>
 
-      {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400">
-          {error}
-        </div>
-      )}
-
       {loading ? (
-        <div className="py-12 text-center text-sm text-stone-500">Đang tải danh sách...</div>
-      ) : users.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-stone-300 py-14 text-center text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400">
-          Không tìm thấy người dùng nào.
+        <div className="flex justify-center py-12">
+          <Spinner size="md" />
         </div>
+      ) : users.length === 0 ? (
+        <EmptyState
+          icon={<UsersIcon size={32} />}
+          title="Không tìm thấy người dùng"
+          description="Thử tìm kiếm với từ khóa tên hoặc email khác."
+        />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
+        <div className="overflow-x-auto rounded-[18px] border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500 dark:border-stone-800 dark:bg-stone-800/60 dark:text-stone-400">
+            <thead className="border-b border-line bg-subtle text-xs uppercase text-muted">
               <tr>
                 <th className="px-4 py-3">Người dùng</th>
                 <th className="px-4 py-3">Email</th>
@@ -103,28 +114,31 @@ const AdminUsersPage = () => {
                 <th className="px-4 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
+            <tbody className="divide-y divide-line">
               {users.map((u) => {
                 const isLocked = u.status === 'locked';
                 const isAdmin = u.role === 'admin';
 
                 return (
-                  <tr key={u._id} className="hover:bg-stone-50 dark:hover:bg-stone-800/40">
-                    <td className="px-4 py-3 font-medium text-stone-900 dark:text-stone-100">
-                      {u.fullName || u.username}
-                    </td>
-                    <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{u.email}</td>
+                  <tr key={u._id} className="transition hover:bg-subtle">
                     <td className="px-4 py-3">
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-                        {u.role || 'user'}
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={u.name} src={u.avatar} size={32} />
+                        <span className="font-medium text-ink">{u.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft">{u.email}</td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink-soft">
+                        {ROLE_LABEL[u.role] || u.role}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                           isLocked
-                            ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400'
-                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
+                            ? 'border border-danger text-danger'
+                            : 'bg-tint text-tint-ink'
                         }`}
                       >
                         {isLocked ? 'Đang bị khóa' : 'Hoạt động'}
@@ -132,20 +146,16 @@ const AdminUsersPage = () => {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {isAdmin ? (
-                        <span className="text-xs text-stone-400">Quản trị viên</span>
+                        <span className="text-xs text-muted">Quản trị viên</span>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={togglingId === u._id}
+                        <Button
+                          variant={isLocked ? 'primary' : 'outline'}
+                          size="sm"
+                          loading={togglingId === u._id}
                           onClick={() => handleToggleLock(u._id)}
-                          className={`rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-50 ${
-                            isLocked
-                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                              : 'bg-red-600 text-white hover:bg-red-700'
-                          }`}
                         >
                           {isLocked ? 'Mở khóa' : 'Khóa'}
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </tr>
@@ -153,6 +163,30 @@ const AdminUsersPage = () => {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 pt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            Trang trước
+          </Button>
+          <span className="text-sm text-muted">
+            Trang {page} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Trang sau
+          </Button>
         </div>
       )}
     </div>
