@@ -17,9 +17,14 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     message = `Giá trị không hợp lệ cho trường ${err.path}`;
   } else if (err.code === 11000) {
+    // Trả details dạng mảng { field, message } như lỗi validate, để form hiện lỗi dưới đúng ô
+    const fields = Object.keys(err.keyValue ?? {});
     statusCode = 409;
-    message = 'Dữ liệu đã tồn tại';
-    details = err.keyValue;
+    message = fields.includes('email') ? 'Email đã được sử dụng' : 'Dữ liệu đã tồn tại';
+    details = fields.map((field) => ({
+      field,
+      message: field === 'email' ? 'Email đã được sử dụng' : 'Giá trị này đã tồn tại',
+    }));
   } else if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn';
