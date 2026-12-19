@@ -19,12 +19,6 @@ const UserIcon = () => (
   </svg>
 );
 
-const BookmarkIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-  </svg>
-);
-
 // Nội dung trang của một người. Được render lại từ đầu (key={id}) khi chuyển sang người khác.
 const ProfileContent = ({ id }) => {
   const { user } = useAuth();
@@ -83,9 +77,6 @@ const ProfileContent = ({ id }) => {
 
       {tab === 'posts' && <ProfilePostGrid posts={posts} isMe={isMe} />}
       {tab === 'map' && <ProfilePlaces userId={id} isMe={isMe} />}
-      {tab === 'saved' && (
-        <EmptyState icon={<BookmarkIcon />} title="Chưa có bài viết đã lưu" description="Bài bạn lưu sẽ nằm ở đây." />
-      )}
     </div>
   );
 };
