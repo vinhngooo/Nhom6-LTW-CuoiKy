@@ -27,10 +27,10 @@ const FeedPage = () => {
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-bold">Bảng tin</h1>
+      <h1 className="font-display text-[32px] text-ink">Bảng tin</h1>
 
       {actionError && (
-        <div role="alert" className="flex items-center justify-between rounded-lg bg-rose-50 px-4 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200">
+        <div role="alert" className="flex items-center justify-between rounded-[14px] border border-danger bg-surface px-4 py-2 text-sm text-danger">
           <span>{actionError}</span>
           <button type="button" onClick={() => dispatch(clearActionError())} aria-label="Đóng thông báo lỗi" className="font-bold">
             ×
@@ -41,15 +41,15 @@ const FeedPage = () => {
       {status === 'loading' && items.length === 0 && (
         <div className="flex flex-col gap-4" aria-busy="true" aria-label="Đang tải bảng tin">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-48 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+            <div key={n} className="h-48 animate-pulse rounded-[18px] bg-subtle" />
           ))}
         </div>
       )}
 
       {needLogin && (
-        <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-600">
+        <p className="rounded-[18px] border border-dashed border-line p-6 text-center text-ink-soft">
           Bạn cần{' '}
-          <Link to="/login" className="font-medium text-brand-600 hover:underline">
+          <Link to="/login" className="font-medium text-tint-ink hover:underline">
             đăng nhập
           </Link>{' '}
           để xem bảng tin.
@@ -57,9 +57,9 @@ const FeedPage = () => {
       )}
 
       {status === 'succeeded' && items.length === 0 && (
-        <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-600">
+        <p className="rounded-[18px] border border-dashed border-line p-6 text-center text-ink-soft">
           Bảng tin đang trống. Hãy theo dõi vài người ở trang{' '}
-          <Link to="/" className="font-medium text-brand-600 hover:underline">
+          <Link to="/" className="font-medium text-tint-ink hover:underline">
             Khám phá
           </Link>{' '}
           để thấy bài viết của họ ở đây.
@@ -72,10 +72,10 @@ const FeedPage = () => {
         </div>
       ))}
 
-      {status === 'loadingMore' && <p className="text-center text-sm text-slate-500">Đang tải thêm...</p>}
+      {status === 'loadingMore' && <p className="text-center text-sm text-muted">Đang tải thêm...</p>}
 
       {failed && !needLogin && (
-        <p role="alert" className="text-center text-sm text-rose-600">
+        <p role="alert" className="text-center text-sm text-danger">
           {error?.message}{' '}
           <button type="button" onClick={() => dispatch(fetchFeed({ page: items.length ? page + 1 : 1 }))} className="font-medium underline">
             Thử lại
@@ -84,7 +84,7 @@ const FeedPage = () => {
       )}
 
       {status === 'succeeded' && !hasMore && items.length > 0 && (
-        <p className="py-4 text-center text-sm text-slate-500">Bạn đã xem hết bài viết.</p>
+        <p className="py-4 text-center text-sm text-muted">Bạn đã xem hết bài viết.</p>
       )}
     </section>
   );

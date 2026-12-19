@@ -2,10 +2,10 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import NavItem from './NavItem.jsx';
 import NotificationSlot from './NotificationSlot.jsx';
-import { BellIcon, BookmarkIcon, CompassIcon, HomeIcon, MapIcon, UserIcon } from '../common/icons.jsx';
+import { BellIcon, CompassIcon, HomeIcon, MapIcon, UserIcon } from '../common/icons.jsx';
 
-// Thanh điều hướng chính, đúng 6 mục như Figma.
-// "Bản đồ chuyến đi" và "Đã lưu" mở đúng tab tương ứng trên trang cá nhân (tab có trong Figma).
+// Thanh điều hướng chính theo Figma. Mục "Đã lưu" trong Figma chưa làm (chưa có API lưu bài) nên tạm bỏ.
+// "Bản đồ chuyến đi" mở đúng tab bản đồ trên trang cá nhân.
 const NavBar = ({ onNavigate }) => {
   const { user } = useAuth();
   const { pathname } = useLocation();
@@ -34,18 +34,11 @@ const NavBar = ({ onNavigate }) => {
       badge: <NotificationSlot />,
     },
     {
-      key: 'saved',
-      to: user ? `${profilePath}?tab=saved` : '/login',
-      label: 'Đã lưu',
-      icon: <BookmarkIcon />,
-      active: onProfile && tab === 'saved',
-    },
-    {
       key: 'profile',
       to: profilePath,
       label: 'Trang cá nhân',
       icon: <UserIcon />,
-      active: onProfile && tab !== 'map' && tab !== 'saved',
+      active: onProfile && tab !== 'map',
     },
   ];
 

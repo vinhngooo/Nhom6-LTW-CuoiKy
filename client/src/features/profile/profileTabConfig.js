@@ -1,6 +1,6 @@
-// Các tab trên trang cá nhân (đúng 3 tab trong Figma). "Đã lưu" chỉ hiện trên trang của chính mình.
+// Các tab trên trang cá nhân. Tab "Đã lưu" trong Figma chưa làm (chưa có API lưu bài) nên tạm bỏ.
+// Thêm lại tab nào chỉ chủ trang thấy thì ghi onlyMe: true.
 export const PROFILE_TABS = [
   { key: 'posts', label: 'Nhật ký' },
   { key: 'map', label: 'Bản đồ đã đi' },
-  { key: 'saved', label: 'Đã lưu', onlyMe: true },
 ];

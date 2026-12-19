@@ -17,13 +17,7 @@ const MapIcon = () => (
   </svg>
 );
 
-const BookmarkIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-  </svg>
-);
-
-const ICONS = { posts: <GridIcon />, map: <MapIcon />, saved: <BookmarkIcon /> };
+const ICONS = { posts: <GridIcon />, map: <MapIcon /> };
 
 // Thanh tab theo Figma: chữ + icon, tab đang chọn có gạch chân màu nhấn
 const ProfileTabs = ({ active, isMe, onChange }) => (

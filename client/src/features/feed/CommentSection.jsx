@@ -15,7 +15,7 @@ const CommentSection = ({ postId }) => {
   }, [dispatch, postId, status]);
 
   return (
-    <section aria-label="Bình luận" className="flex flex-col gap-3 border-t border-line pt-3 dborder-line">
+    <section aria-label="Bình luận" className="flex flex-col gap-3 border-t border-line pt-3">
       <CommentForm postId={postId} />
 
       {status === 'loading' && items.length === 0 && <p className="text-sm text-muted">Đang tải bình luận...</p>}
