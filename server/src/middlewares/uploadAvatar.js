@@ -1,13 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 import AppError from '../utils/AppError.js';
+import { removeImages, saveImage } from '../services/imageStorage.service.js';
 
-// TV1 – upload ảnh đại diện: 1 ảnh, chỉ JPG/PNG/WEBP, tối đa 2 MB
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// TV1 – upload ảnh đại diện: 1 ảnh, chỉ JPG/PNG/WEBP, tối đa 2 MB.
+// Ảnh lưu vào MongoDB GridFS (xem services/imageStorage.service.js), không ghi ra ổ đĩa.
 
 export const AVATAR_FIELD = 'avatar';
 export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
@@ -18,17 +15,6 @@ const ALLOWED_MIME = {
   'image/png': ['.png'],
   'image/webp': ['.webp'],
 };
-
-const AVATAR_DIR = path.join(__dirname, '..', '..', 'uploads', 'avatars');
-fs.mkdirSync(AVATAR_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, AVATAR_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
-  },
-});
 
 // Kiểm tra cả kiểu MIME lẫn đuôi file
 const fileFilter = (req, file, cb) => {
@@ -41,17 +27,21 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: MAX_AVATAR_SIZE, files: 1 },
 }).single(AVATAR_FIELD);
 
 const uploadAvatar = (req, res, next) => {
-  upload(req, res, (err) => {
+  upload(req, res, async (err) => {
     if (!err) {
       if (!req.file) return next(new AppError(`Chưa chọn ảnh (trường "${AVATAR_FIELD}")`, 400));
-      req.avatarPath = `${AVATAR_URL_PREFIX}${req.file.filename}`;
-      return next();
+      try {
+        req.avatarPath = await saveImage(req.file, 'avatars');
+        return next();
+      } catch (saveErr) {
+        return next(saveErr);
+      }
     }
     if (err instanceof AppError) return next(err);
     if (err instanceof multer.MulterError) {
@@ -65,11 +55,10 @@ const uploadAvatar = (req, res, next) => {
   });
 };
 
-// Xoá file ảnh đại diện cũ (chỉ xoá ảnh do server lưu, bỏ qua link ngoài)
+// Xoá ảnh đại diện cũ (chỉ xoá ảnh do server lưu, bỏ qua link ngoài)
 export const removeAvatarFile = async (avatarPath) => {
   if (!avatarPath?.startsWith(AVATAR_URL_PREFIX)) return;
-  const file = path.join(AVATAR_DIR, path.basename(avatarPath));
-  await fs.promises.unlink(file).catch(() => {});
+  await removeImages([avatarPath]);
 };
 
 export default uploadAvatar;
