@@ -5,6 +5,10 @@ import api, { TOKEN_KEY } from '../services/api';
 
 const AuthContext = createContext(null);
 
+// Render bản miễn phí ngủ sau 15 phút, khởi động lại mất khoảng 30-60 giây
+const ME_MAX_ATTEMPTS = 6;
+const ME_RETRY_DELAY = 5000;
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   // true trong lúc đang hỏi server "token này của ai?"
@@ -18,18 +22,36 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
-    const loadMe = async () => {
+    let cancelled = false;
+    let retryTimer;
+
+    // Chỉ xoá token khi server trả 401 (token sai, hết hạn, tài khoản bị khoá).
+    // Lỗi khác (502 khi server Render đang khởi động, mất mạng) thì giữ token và thử lại vài lần,
+    // để người dùng không bị đăng xuất oan.
+    const loadMe = async (attempt = 1) => {
       try {
         const res = await api.get('/auth/me');
+        if (cancelled) return;
         setUser(res.data.user);
-      } catch {
-        localStorage.removeItem(TOKEN_KEY);
-      } finally {
         setLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+        if (err.response?.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          setLoading(false);
+        } else if (attempt < ME_MAX_ATTEMPTS) {
+          retryTimer = setTimeout(() => loadMe(attempt + 1), ME_RETRY_DELAY);
+        } else {
+          setLoading(false);
+        }
       }
     };
 
     loadMe();
+    return () => {
+      cancelled = true;
+      clearTimeout(retryTimer);
+    };
   }, []);
 
   // Interceptor báo 401 thì đăng xuất
