@@ -8,13 +8,11 @@ import { formatMoney, formatMonthYear } from '../../utils/formatNumber';
 // TV1 – Bản đồ Leaflet các nơi đã đi. File này được tải lười (React.lazy) từ ProfilePlaces,
 // nên thư viện Leaflet chỉ tải về khi người xem mở tab "Bản đồ đã đi".
 
-// Nền bản đồ CARTO (dữ liệu OpenStreetMap): bản sáng cho giao diện sáng, bản tối cho chế độ tối
-const TILES = {
-  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Nền bản đồ OpenStreetMap: miễn phí, không cần API key (CARTO đã bắt buộc key nên bị thay).
+// OSM chỉ có một kiểu nền; ở chế độ tối, index.css đảo màu lớp ảnh nền (.noma-map .leaflet-tile-pane).
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const MAX_ZOOM = 19;
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 // Màu chấm theo màu nhấn của giao diện (giống --noma-primary trong index.css)
 const MARKER = {
@@ -79,7 +77,7 @@ const PlacesMap = ({ places, selected, onSelect }) => {
         className="h-full w-full"
         aria-label="Bản đồ các nơi đã đi"
       >
-        <TileLayer key={isDark ? 'dark' : 'light'} url={isDark ? TILES.dark : TILES.light} attribution={ATTRIBUTION} />
+        <TileLayer url={TILE_URL} maxZoom={MAX_ZOOM} attribution={ATTRIBUTION} />
 
         {places.map((place) => {
           const active = place.name === selected;
