@@ -16,8 +16,8 @@ const CommentForm = ({ postId, parentComment = null, placeholder = 'Viết bình
 
   if (!isLoggedIn) {
     return (
-      <p className="text-sm text-slate-500">
-        <Link to="/login" className="font-medium text-brand-600 hover:underline">
+      <p className="text-sm text-muted">
+        <Link to="/login" className="font-medium text-tint-ink hover:underline">
           Đăng nhập
         </Link>{' '}
         để bình luận.
@@ -54,18 +54,18 @@ const CommentForm = ({ postId, parentComment = null, placeholder = 'Viết bình
           placeholder={placeholder}
           aria-label={placeholder}
           autoFocus={autoFocus}
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-900"
+          className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
         <button
           type="submit"
           disabled={submitting || !content.trim()}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? 'Đang gửi...' : 'Gửi'}
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
