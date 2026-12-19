@@ -1,17 +1,14 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 import AppError from '../utils/AppError.js';
+import { removeImages, saveImages } from '../services/imageStorage.service.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Ảnh giữ trong bộ nhớ (memoryStorage) rồi lưu vào MongoDB GridFS, không ghi ra ổ đĩa:
+// ổ đĩa Render bản miễn phí bị xoá mỗi lần server khởi động lại.
 
 export const MAX_IMAGES = 6;
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 export const IMAGE_FIELD = 'images';
-
-const UPLOAD_PREFIX = '/uploads/posts/';
 
 const ALLOWED_MIME = {
   'image/jpeg': ['.jpg', '.jpeg'],
@@ -19,16 +16,6 @@ const ALLOWED_MIME = {
   'image/webp': ['.webp'],
 };
 
-const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads', 'posts');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
-  },
-});
 
 const fileFilter = (req, file, cb) => {
   const exts = ALLOWED_MIME[file.mimetype];
@@ -40,33 +27,23 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: MAX_IMAGE_SIZE, files: MAX_IMAGES },
 }).array(IMAGE_FIELD, MAX_IMAGES);
 
-export const removeUploadedImages = async (paths = []) => {
-  if (!Array.isArray(paths) || paths.length === 0) return;
-  const uniquePaths = [...new Set(paths)];
-  await Promise.all(
-    uniquePaths.map((p) => {
-      if (typeof p !== 'string' || !p.startsWith(UPLOAD_PREFIX)) return Promise.resolve();
-      const filename = p.slice(UPLOAD_PREFIX.length);
-      if (!filename || filename === '.' || filename === '..' || /[/\\]/.test(filename)) {
-        return Promise.resolve();
-      }
-      const file = path.join(UPLOAD_DIR, filename);
-      return fs.promises.unlink(file).catch(() => {});
-    }),
-  );
-};
+// Xoá ảnh bài viết theo đường dẫn "/uploads/posts/..." (posts.controller dùng)
+export const removeUploadedImages = removeImages;
 
 const uploadPostImages = (req, res, next) => {
   upload(req, res, async (err) => {
-    const uploaded = (req.files ?? []).map((f) => `${UPLOAD_PREFIX}${f.filename}`);
     if (!err) {
-      req.imagePaths = uploaded;
-      return next();
+      try {
+        req.imagePaths = await saveImages(req.files ?? [], 'posts');
+        return next();
+      } catch (saveErr) {
+        return next(saveErr);
+      }
     }
 
     let nextErr = err;
@@ -89,11 +66,7 @@ const uploadPostImages = (req, res, next) => {
       }
     }
 
-    try {
-      await removeUploadedImages(uploaded);
-    } finally {
-      next(nextErr);
-    }
+    next(nextErr);
   });
 };
 

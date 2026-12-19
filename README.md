@@ -26,7 +26,7 @@ server/                 Express
     middlewares/        errorHandler (lỗi tập trung), auth (TV2)
     routes/             mỗi tài nguyên một file, đã gắn sẵn trong routes/index.js
     seeds/seed.js       dữ liệu mẫu (TV3)
-  uploads/              ảnh upload
+  uploads/              chỉ còn dùng cho ảnh cũ khi chạy local, ảnh mới lưu trong MongoDB (GridFS)
 ```
 
 ## Cài đặt và chạy
@@ -79,7 +79,7 @@ Kiểm tra: mở `https://<api>.onrender.com/api/health`.
 Vì client và server cùng domain qua Vercel nên không vướng CORS. Nếu vẫn đặt `VITE_API_URL` trỏ thẳng sang Render thì `CLIENT_URL` trên Render phải có domain Vercel, và đổi giá trị thì phải **Redeploy**.
 Ảnh upload được ghép domain server qua `assetUrl()` (`client/src/utils/assetUrl.js`), ai hiển thị ảnh từ server thì dùng hàm này.
 
-Lưu ý: ổ đĩa Render bản miễn phí bị xoá mỗi lần deploy lại, ảnh đã upload sẽ mất. Dữ liệu trong MongoDB vẫn còn.
+Ảnh upload (ảnh bài viết, ảnh đại diện) lưu trong MongoDB bằng GridFS (`server/src/services/imageStorage.service.js`), không lưu ra ổ đĩa: ổ đĩa Render bản miễn phí bị xoá mỗi khi server khởi động lại (deploy lại, hoặc tự tắt sau khoảng 15 phút không ai dùng). Đường dẫn ảnh vẫn là `/uploads/posts/...` và `/uploads/avatars/...`. Atlas bản miễn phí có 512 MB cho cả database, mỗi ảnh tối đa 5 MB.
 
 ## Tài khoản demo
 
