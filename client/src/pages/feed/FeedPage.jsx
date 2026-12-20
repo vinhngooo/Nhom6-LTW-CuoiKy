@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import PostCard from '../../features/feed/PostCard.jsx';
 import { clearActionError, fetchFeed, selectFeed } from '../../features/feed/feedSlice.js';
 import useInfiniteScroll from '../../hooks/useInfiniteScroll.js';
+import SuggestedUsers from '../../features/follows/SuggestedUsers';
 
 // TV4 – Bảng tin: bài của những người mình theo dõi, mới nhất trước, cuộn vô hạn.
 const FeedPage = () => {
@@ -28,6 +29,8 @@ const FeedPage = () => {
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <h1 className="font-display text-[32px] text-ink">Bảng tin</h1>
+
+      <SuggestedUsers />
 
       {actionError && (
         <div role="alert" className="flex items-center justify-between rounded-[14px] border border-danger bg-surface px-4 py-2 text-sm text-danger">
