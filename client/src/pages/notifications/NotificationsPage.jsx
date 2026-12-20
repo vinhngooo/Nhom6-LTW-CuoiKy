@@ -8,7 +8,11 @@ import EmptyState from '../../components/common/EmptyState.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import { BellIcon } from '../../components/common/icons.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
-import { clearUnread, decrementUnread } from '../../features/notifications/notificationsSlice.js';
+import {
+  clearUnread,
+  decrementUnread,
+  fetchUnreadCount,
+} from '../../features/notifications/notificationsSlice.js';
 import { formatTimeAgo } from '../../utils/formatTime.js';
 
 const TYPE_TEXT = {
@@ -61,7 +65,8 @@ const NotificationsPage = () => {
 
   useEffect(() => {
     fetchNotifications(1, false);
-  }, [fetchNotifications]);
+    dispatch(fetchUnreadCount());
+  }, [fetchNotifications, dispatch]);
 
   const handleMarkAsRead = async (noti) => {
     if (!noti.isRead) {

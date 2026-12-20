@@ -25,9 +25,6 @@ const notificationsSlice = createSlice({
     clearUnread: (state) => {
       state.unreadCount = 0;
     },
-    resetNotifications: (state) => {
-      state.unreadCount = 0;
-    },
   },
   extraReducers: (builder) => {
     builder.addCase(fetchUnreadCount.fulfilled, (state, action) => {
@@ -36,5 +33,5 @@ const notificationsSlice = createSlice({
   },
 });
 
-export const { decrementUnread, clearUnread, resetNotifications } = notificationsSlice.actions;
+export const { decrementUnread, clearUnread } = notificationsSlice.actions;
 export default notificationsSlice.reducer;

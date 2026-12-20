@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAuth } from '../contexts/AuthContext';
 import { resetFeed } from '../features/feed/feedSlice.js';
-import { resetNotifications } from '../features/notifications/notificationsSlice.js';
+import { clearUnread } from '../features/notifications/notificationsSlice.js';
 
 const AuthStoreSync = () => {
   const { user } = useAuth();
@@ -11,7 +11,7 @@ const AuthStoreSync = () => {
 
   useEffect(() => {
     dispatch(resetFeed());
-    dispatch(resetNotifications());
+    dispatch(clearUnread());
   }, [dispatch, userId]);
 
   return null;
