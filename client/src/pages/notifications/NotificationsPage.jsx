@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api.js';
 import Avatar from '../../components/common/Avatar.jsx';
@@ -7,6 +8,11 @@ import EmptyState from '../../components/common/EmptyState.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import { BellIcon } from '../../components/common/icons.jsx';
 import { useToast } from '../../contexts/ToastContext.jsx';
+import {
+  clearUnread,
+  decrementUnread,
+  fetchUnreadCount,
+} from '../../features/notifications/notificationsSlice.js';
 import { formatTimeAgo } from '../../utils/formatTime.js';
 
 const TYPE_TEXT = {
@@ -18,7 +24,9 @@ const TYPE_TEXT = {
 
 const NotificationsPage = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const toast = useToast();
+  const unreadCount = useSelector((state) => state.notifications.unreadCount);
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -39,10 +47,10 @@ const NotificationsPage = () => {
         const totalPages = pagination?.totalPages ?? 1;
 
         setItems((prev) => {
-        if (!append) return list;
-        const seen = new Set(prev.map((n) => n._id));
-        return [...prev, ...list.filter((n) => !seen.has(n._id))];
-      });
+          if (!append) return list;
+          const seen = new Set(prev.map((n) => n._id));
+          return [...prev, ...list.filter((n) => !seen.has(n._id))];
+        });
         setPage(pageNum);
         setHasMore(pageNum < totalPages);
       } catch (err) {
@@ -57,7 +65,8 @@ const NotificationsPage = () => {
 
   useEffect(() => {
     fetchNotifications(1, false);
-  }, [fetchNotifications]);
+    dispatch(fetchUnreadCount());
+  }, [fetchNotifications, dispatch]);
 
   const handleMarkAsRead = async (noti) => {
     if (!noti.isRead) {
@@ -66,7 +75,7 @@ const NotificationsPage = () => {
         setItems((prev) =>
           prev.map((item) => (item._id === noti._id ? { ...item, isRead: true } : item))
         );
-        window.dispatchEvent(new Event('notifications:updated'));
+        dispatch(decrementUnread());
       } catch {
         // Không chặn điều hướng nếu đánh dấu lỗi
       }
@@ -87,14 +96,12 @@ const NotificationsPage = () => {
     try {
       await api.patch('/notifications/read-all');
       setItems((prev) => prev.map((item) => ({ ...item, isRead: true })));
-      window.dispatchEvent(new Event('notifications:updated'));
+      dispatch(clearUnread());
       toast.success('Đã đánh dấu tất cả thông báo là đã đọc');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Không thể đánh dấu tất cả đã đọc.');
     }
   };
-
-  const unreadCount = items.filter((n) => !n.isRead).length;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
