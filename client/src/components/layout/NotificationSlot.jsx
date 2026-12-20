@@ -1,32 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../services/api.js';
+import { fetchUnreadCount } from '../../features/notifications/notificationsSlice.js';
 
 const NotificationSlot = () => {
   const { user } = useAuth();
-  const [count, setCount] = useState(0);
+  const dispatch = useDispatch();
+  const count = useSelector((state) => state.notifications.unreadCount);
   const userId = user?.id;
 
   useEffect(() => {
     if (!userId) return undefined;
-    let active = true;
-    const load = async () => {
-      try {
-        const res = await api.get('/notifications/unread-count');
-        if (active) setCount(res.data.count);
-      } catch {
-        // lỗi mạng thì giữ số cũ, không làm phiền người dùng
-      }
-    };
-    load();
-    const timer = setInterval(load, 30000);
-    window.addEventListener('notifications:updated', load);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      window.removeEventListener('notifications:updated', load);
-    };
-  }, [userId]);
+    dispatch(fetchUnreadCount());
+    const timer = setInterval(() => {
+      dispatch(fetchUnreadCount());
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [dispatch, userId]);
 
   if (!userId || !count) return null;
   return (
