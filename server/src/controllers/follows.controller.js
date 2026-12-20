@@ -106,3 +106,55 @@ export const checkFollowing = async (req, res, next) => {
     next(err);
   }
 };
+
+// Gợi ý theo dõi: "bạn của bạn", bổ sung bằng người được theo dõi nhiều
+export const getSuggestions = async (req, res, next) => {
+  try {
+    const me = req.user._id;
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 5, 1), 20);
+
+    // 1. Những người tôi đang theo dõi, loại họ và chính tôi khỏi kết quả
+    const myFollowing = await Follow.distinct('following', { follower: me });
+    const exclude = [me, ...myFollowing];
+
+    // 2. Người mà những người tôi theo dõi cũng theo dõi, đếm số người chung
+    const mutual = await Follow.aggregate([
+      { $match: { follower: { $in: myFollowing }, following: { $nin: exclude } } },
+      { $group: { _id: '$following', mutualCount: { $sum: 1 } } },
+      { $sort: { mutualCount: -1 } },
+      { $limit: limit },
+    ]);
+
+    // 3. Chưa đủ thì bổ sung người có nhiều người theo dõi nhất
+    let popular = [];
+    if (mutual.length < limit) {
+      const taken = mutual.map((m) => m._id);
+      popular = await Follow.aggregate([
+        { $match: { following: { $nin: [...exclude, ...taken] } } },
+        { $group: { _id: '$following', followerCount: { $sum: 1 } } },
+        { $sort: { followerCount: -1 } },
+        { $limit: limit - mutual.length },
+      ]);
+    }
+
+    // 4. Lấy thông tin người dùng, chỉ tài khoản hoạt động và là thành viên
+    const ranked = [...mutual, ...popular];
+    const users = await User.find({
+      _id: { $in: ranked.map((r) => r._id) },
+      status: 'active',
+      role: 'member',
+    }).select('name avatar bio');
+    const byId = new Map(users.map((u) => [String(u._id), u]));
+
+    const result = ranked
+      .map((r) => {
+        const u = byId.get(String(r._id));
+        return u && { ...u.toObject(), mutualCount: r.mutualCount || 0 };
+      })
+      .filter(Boolean);
+
+    res.json({ users: result });
+  } catch (err) {
+    next(err);
+  }
+};
